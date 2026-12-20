@@ -2,1021 +2,594 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#000000">
-<title>Wand Scan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0e">
+<title>Bare Sensor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;overscroll-behavior:none;touch-action:manipulation}
-.screen{position:fixed;left:0;top:0;width:100%;height:100%;height:100dvh;display:none;overflow:hidden}
-.screen.on{display:block}
-#intro{padding:max(24px,env(safe-area-inset-top)) 22px 24px;overflow:auto;background:#101114}
-#intro h1{margin:8px 0 4px;font-size:30px}
-#intro p,#intro li{color:#b9bcc4;line-height:1.45;font-size:15px}
-#intro ul{padding-left:20px;margin:10px 0 18px}
-#intro label{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:15px;color:#e6e8ee}
-#intro input{width:80px;font-size:18px;padding:8px 10px;border-radius:10px;border:1px solid #3a3d46;background:#1b1d23;color:#fff}
-button{font:inherit;color:#fff;border:0;border-radius:14px;padding:14px 12px;background:#2b2e36;font-weight:700;font-size:16px;min-width:0}
-button:active{transform:scale(.97)}
-button.big{width:100%;background:#0a84ff;font-size:18px;padding:16px}
-button.go{background:#34c759;color:#04210d}
-button.warn{background:#3a2326;color:#ff8a80}
-button[hidden]{display:none}
-#v{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background:#000}
-#ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-#flash{position:absolute;left:0;top:0;right:0;bottom:0;border:8px solid #fff;opacity:0;pointer-events:none}
-#flash.on{animation:fl .28s ease-out}
-@keyframes fl{from{opacity:.9}to{opacity:0}}
-.hud{position:absolute;left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top)) 14px 10px;display:flex;gap:14px;align-items:center;background:linear-gradient(#000a,#0000)}
-#ring{flex:none;width:74px;height:74px;border-radius:50%;border:9px solid #ff3b30;background:#0008;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;transition:border-color .15s,box-shadow .15s;box-shadow:0 0 18px #ff3b3088}
-#ring.yellow{border-color:#ffcc00;box-shadow:0 0 18px #ffcc0088}
-#ring.green{border-color:#34c759;box-shadow:0 0 18px #34c75988}
-#l1{font-size:20px;font-weight:800;text-shadow:0 1px 4px #000}
-#l2{font-size:14px;color:#e8e8ea;text-shadow:0 1px 4px #000;margin-top:2px}
-#mmwrap{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 92px);background:#000a;border-radius:10px;padding:4px;font-size:11px;color:#ccc;text-align:center}
-#mm{width:110px;height:110px;display:block;border-radius:6px}
-.bar{position:absolute;left:0;right:0;bottom:0;padding:14px 14px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;background:linear-gradient(#0000,#000d)}
-.bar .row{display:flex;gap:10px}
-.bar .row[hidden]{display:none}
-.bar button{flex:1}
-.bar button#bReset,.bar button#bUndo,.bar button#bSnap{flex:0 0 auto}
-.bar button#bSnap{background:#5e5ce6}
-.bar button:disabled{opacity:.55}
-#toast{position:absolute;left:14px;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));background:#000c;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
-#result{background:#0c0d10}
-#result .imgbox{position:absolute;left:0;top:0;right:0;bottom:170px;display:flex;align-items:center;justify-content:center;padding:10px;overflow:auto}
-#result img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;background:#fff}
-#result .rbar{position:absolute;left:0;right:0;bottom:0;padding:12px 14px max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#15171c}
-#info{font-size:12px;color:#9aa;text-align:center;grid-column:1/3}
-.chk{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;color:#ddd;grid-column:1/3}
-.chk input{width:22px;height:22px}
+:root{
+  --ink:#0b0c0e;
+  --paper:#f3f1ec;
+  --dim:rgba(243,241,236,.68);
+  --line:rgba(243,241,236,.22);
+  --signal:#ff5a2c;      /* shutter / active */
+  --trace:#5fe3c0;       /* slider fill */
+  --glass-a:.30;
+  --glass-b:0px;
+  --bar-h:104px;
+  --head:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--paper);font:14px/1.35 var(--head);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--trace);outline-offset:2px}
+
+.stage{position:fixed;inset:0;background:#000}
+#view{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flash .35s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+
+.top{position:fixed;z-index:4;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+  background:linear-gradient(rgba(0,0,0,.55),transparent);text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
+.brand{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.status{font:400 11px/1.3 var(--mono);color:var(--dim);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* See-through panel */
+.panel{position:fixed;z-index:5;
+  left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));
+  bottom:calc(var(--bar-h) + env(safe-area-inset-bottom) + 6px);
+  max-height:46vh;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--line);border-radius:14px;
+  background:rgba(8,9,12,var(--glass-a));
+  -webkit-backdrop-filter:blur(var(--glass-b));backdrop-filter:blur(var(--glass-b));
+  text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.55);
+  transition:opacity .18s,transform .18s}
+.panel[hidden]{display:block!important;opacity:0;transform:translateY(10px);pointer-events:none}
+@media (min-width:760px){
+  .panel{left:auto;right:max(16px,env(safe-area-inset-right));top:52px;bottom:calc(var(--bar-h) + env(safe-area-inset-bottom) + 6px);width:370px;max-height:none}
+}
+.phead{position:sticky;top:0;z-index:2;padding:8px 10px 6px;background:rgba(8,9,12,calc(var(--glass-a)*.6));border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px}
+.tab{flex:1;background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 4px;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-shadow:inherit}
+.tab[aria-selected="true"]{color:var(--paper);border-color:var(--line);background:rgba(255,255,255,.08)}
+.glassrow{display:flex;align-items:center;gap:10px;margin-top:6px;font:400 11px var(--mono);color:var(--dim)}
+.glassrow input{flex:1}
+.pbody{padding:6px 12px 12px}
+.pane[hidden]{display:none}
+.lead{margin:6px 0 4px;font-size:12px;color:var(--dim)}
+.row{padding:7px 0 5px}
+.row .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.row .n{font-weight:500}
+.row output{font:500 11px var(--mono);color:var(--trace)}
+.row .h{font-size:11px;color:var(--dim);margin-top:1px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 13px;font-weight:500;font-size:12px;text-shadow:inherit;touch-action:manipulation}
+.chip:active{background:rgba(255,255,255,.2)}
+.chip.on{background:var(--trace);color:#06231b;border-color:var(--trace);text-shadow:none}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:13px}
+.opt input{margin-top:3px;width:18px;height:18px;accent-color:var(--trace);flex:none}
+.opt small{display:block;color:var(--dim);font-size:11px}
+select{background:rgba(0,0,0,.45);color:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--trace) var(--p,0%),rgba(255,255,255,.38) var(--p,0%));box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.38);box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--trace)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.6)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+
+/* Control bar */
+.bar{position:fixed;z-index:6;left:0;right:0;bottom:0;height:calc(var(--bar-h) + env(safe-area-inset-bottom));
+  padding:0 max(18px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(18px,env(safe-area-inset-left));
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  background:linear-gradient(transparent,rgba(0,0,0,.62))}
+.bar .l{justify-self:start}
+.bar .r{justify-self:end;display:flex;gap:10px}
+.round{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(20,22,26,.55);display:grid;place-items:center;touch-action:manipulation}
+.round svg{width:22px;height:22px;stroke:var(--paper);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.round[aria-pressed="true"]{background:var(--paper)}
+.round[aria-pressed="true"] svg{stroke:var(--ink)}
+.thumb{width:56px;height:56px;border-radius:10px;border:2px solid var(--paper);background:#222 center/cover no-repeat;padding:0;position:relative;overflow:hidden}
+.thumb[disabled]{opacity:.35;border-style:dashed}
+.thumb b{position:absolute;right:2px;bottom:2px;min-width:18px;padding:0 4px;border-radius:9px;background:var(--signal);color:#fff;font:500 11px/18px var(--mono);text-align:center}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--paper);background:transparent;padding:0;display:grid;place-items:center;touch-action:manipulation}
+.shutter i{display:block;width:58px;height:58px;border-radius:50%;background:var(--signal);transition:transform .08s}
+.shutter:active i{transform:scale(.88)}
+
+/* Toast */
+.toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(var(--bar-h) + env(safe-area-inset-bottom) + 12px);
+  width:max-content;max-width:min(92vw,460px);display:flex;gap:12px;align-items:center;padding:10px 12px 10px 16px;border-radius:12px;
+  background:rgba(243,241,236,.96);color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.5);font-weight:500}
+.toast[hidden]{display:none}
+.toast button{background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:8px 12px;font-weight:700;white-space:nowrap}
+
+/* Message card (camera blocked etc.) */
+.card{position:fixed;z-index:3;inset:0;display:grid;place-items:center;padding:24px}
+.card[hidden]{display:none}
+.card div{max-width:420px;background:rgba(18,19,23,.92);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h2{margin:0 0 8px;font-size:18px}
+.card p{margin:0 0 14px;color:var(--dim)}
+
+/* Viewer */
+.viewer{position:fixed;z-index:20;inset:0;background:#08090b;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.viewer[hidden]{display:none}
+.vtop,.vbot{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;flex-wrap:wrap}
+.vtop .t{font:500 12px var(--mono);color:var(--dim)}
+.vimg{flex:1;min-height:0;display:grid;place-items:center;padding:0 8px}
+.vimg img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:8px 14px}
+.strip button{flex:none;width:54px;height:54px;border-radius:8px;border:2px solid transparent;background:#222 center/cover no-repeat;padding:0}
+.strip button[aria-current="true"]{border-color:var(--signal)}
+.primary{background:var(--signal);border-color:var(--signal);color:#fff;font-weight:700}
+.vbot .grp{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="stage"><canvas id="view" aria-label="Live camera view"></canvas><div id="flash"></div></div>
+<video id="cam" playsinline muted autoplay hidden></video>
+<input id="file" type="file" accept="image/*" hidden>
 
-<div id="intro" class="screen on">
-  <h1>Wand Scan</h1>
-  <p>Scan documents, posters or any flat surface with your iPhone camera. The app follows your phone in 3D (slide, height, tilt and turn, using the motion sensors: tap <b>Allow</b> when asked) and flattens every picture onto the surface. First mark the four corners of the area by hand, then tap Start scan and slowly move the phone over the surface. The app decides on its own when to take each shot (sharp, steady, and covering new area) and stitches them into one image. Tap <b>Snap now</b> any time to force a shot within a few seconds.</p>
-  <label>Phone height above the surface (cm, rough guess)
-    <input id="hcm" type="number" value="20" min="8" max="80" inputmode="decimal"></label>
-  <ul>
-    <li><b>Set the four corners first.</b> Hold the phone at a comfortable height of about <b>15–25 cm</b> and put the on-screen target over the <b>top-left corner</b> of your area, then tap <b>Place corner 1</b>. Move the phone (slowly, same height) to the top-right, bottom-right and bottom-left corners and tap the button at each. Use <b>Undo corner</b> if you misplace one. Then tap <b>Start scan</b>.</li>
-    <li>The top-left corner is your <b>home</b>: if tracking is ever lost, return to it and the scan carries on.</li>
-    <li>Sweep slowly, like painting. For big things do rows or columns in a snake pattern and overlap each pass by about 30–50%. There's no size limit while scanning.</li>
-    <li><b>Go closer for detail.</b> Closer shots are higher resolution and replace blurrier or farther ones, as long as the camera can still focus (about 12 cm minimum).</li>
-    <li>Keep the phone roughly <b>parallel</b> to the surface.</li>
-    <li>The tracker needs <b>visible texture</b> such as print, pictures or a patterned table. Plain white paper alone can't be tracked.</li>
-    <li>Use bright, even light and avoid your own shadow. Safari can't switch the flashlight on from a web page, so use a lamp or the Control Center flashlight.</li>
-    <li>This page must be opened over https for the camera to work.</li>
-  </ul>
-  <button class="big" id="open">Open camera</button>
-</div>
+<header class="top">
+  <div class="brand">Bare Sensor</div>
+  <div class="status" id="status">starting…</div>
+</header>
 
-<div id="scan" class="screen">
-  <video id="v" playsinline muted autoplay></video>
-  <canvas id="ov"></canvas>
-  <div id="flash"></div>
-  <div class="hud">
-    <div id="ring"><span id="ringT"></span></div>
-    <div><div id="l1">Starting…</div><div id="l2"></div></div>
-  </div>
-  <div id="mmwrap"><canvas id="mm" width="220" height="220"></canvas><div id="mmInfo">map</div></div>
-  <div id="toast"></div>
-  <div class="bar">
-    <div class="row">
-      <button id="bMain" class="go">Place corner 1</button>
-      <button id="bSnap" hidden>Snap now</button>
-    </div>
-    <div class="row" id="row2" hidden>
-      <button id="bFinish" hidden>Finish</button>
-      <button id="bUndo" hidden>Undo corner</button>
-      <button id="bTorch" hidden>Torch</button>
-      <button id="bReset" class="warn" hidden>↺</button>
+<section class="card" id="msg" hidden>
+  <div>
+    <h2 id="msgT">Camera unavailable</h2>
+    <p id="msgP"></p>
+    <div class="btns" style="margin:0">
+      <button class="chip primary" id="msgRetry">Try camera again</button>
+      <button class="chip" id="msgPhoto">Use a photo instead</button>
     </div>
   </div>
-</div>
+</section>
 
-<div id="result" class="screen">
-  <div class="imgbox"><img id="rimg" alt="scan result"></div>
-  <div class="rbar">
-    <div class="chk"><input type="checkbox" id="enh"><label for="enh">Whiten paper / boost contrast</label></div>
-    <button class="go" id="saveJpg">Save image</button>
-    <button class="go" id="savePdf">Save PDF</button>
-    <button id="more">Scan more</button>
-    <button class="warn" id="newScan">New scan</button>
-    <div id="info"></div>
+<aside class="panel" id="panel" aria-label="Controls">
+  <div class="phead">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-un" aria-selected="true" aria-controls="p-un">Unprocess</button>
+      <button class="tab" role="tab" id="t-bend" aria-selected="false" aria-controls="p-bend">Circuit bend</button>
+      <button class="tab" role="tab" id="t-set" aria-selected="false" aria-controls="p-set">Setup</button>
+    </div>
+    <label class="glassrow">see-through <input type="range" id="glass" min="0" max="1" step="0.01" aria-label="Panel see-through"></label>
   </div>
-</div>
+  <div class="pbody">
+    <div class="pane" id="p-un" role="tabpanel">
+      <p class="lead">Each slider reverses one step phones and webcams apply before you see the image.</p>
+      <div id="rows-un"></div>
+      <div class="btns">
+        <button class="chip" id="hold">Hold to see original</button>
+        <button class="chip" id="reset-un">Reset</button>
+      </div>
+    </div>
+    <div class="pane" id="p-bend" role="tabpanel" hidden>
+      <p class="lead">Software versions of the wires you would touch with a probe. All start at zero.</p>
+      <div id="rows-bend"></div>
+      <div class="btns">
+        <button class="chip" id="rand">Randomize</button>
+        <button class="chip" id="reset-bend">Reset</button>
+      </div>
+    </div>
+    <div class="pane" id="p-set" role="tabpanel" hidden>
+      <label class="opt"><input type="checkbox" id="lock"><span>Lock camera auto-processing<small id="lockNote">Asks the camera to hold exposure, white balance and sharpening still, where the browser allows it.</small></span></label>
+      <label class="opt"><input type="checkbox" id="auto"><span>Save every shot right away<small>Opens the share sheet (or downloads) after each photo.</small></span></label>
+      <div class="opt"><span style="flex:1">Photo format<small>JPEG is smaller. PNG keeps every pixel of the effect.</small></span>
+        <select id="fmt" aria-label="Photo format"><option value="jpeg">JPEG</option><option value="png">PNG</option></select></div>
+      <div class="btns">
+        <button class="chip" id="open">Open a photo…</button>
+        <button class="chip" id="usecam">Back to camera</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastB" hidden></button></div>
+
+<nav class="bar" aria-label="Camera controls">
+  <div class="l"><button class="thumb" id="thumb" disabled aria-label="Open photos"></button></div>
+  <button class="shutter" id="shutter" aria-label="Take photo"><i></i></button>
+  <div class="r">
+    <button class="round" id="ptoggle" aria-pressed="true" aria-label="Show or hide sliders"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    <button class="round" id="flip" aria-label="Switch camera"><svg viewBox="0 0 24 24"><path d="M4 8h12l-3-3M20 16H8l3 3"/></svg></button>
+  </div>
+</nav>
+
+<section class="viewer" id="viewer" hidden aria-label="Photos">
+  <div class="vtop"><button class="chip" id="vclose">Close</button><span class="t" id="vinfo"></span><button class="chip" id="vdel">Delete</button></div>
+  <div class="vimg"><img id="vimg" alt="Captured photo"></div>
+  <div class="strip" id="strip"></div>
+  <div class="vbot">
+    <div class="grp"><button class="chip primary" id="vsave">Save to Photos</button><button class="chip" id="vdl">Download</button></div>
+    <button class="chip" id="vall">Save all</button>
+  </div>
+</section>
 
 <script>
 (()=>{
-'use strict';
-/* ---------- Tunables ---------- */
-const CFG={
-  TRACK_LONG:320,     // tracking image long edge (px)
-  TICK_MS:110,        // processing interval
-  SPEED:0.022,        // max sensor motion per tick (fraction of frame width) when shooting
-  GAIN:0.22,          // shoot when this fraction of the view is new or clearly better
-  FOCUS_OK:0.8,       // focus ratio (vs recent best) needed to shoot
-  FOCUS_WARN:0.6,     // below this the ring turns red
-  LOST_SCORE:0.45,    // min correlation to count as tracked
-  FAILS:3,            // consecutive failed ticks before "tracking lost"
-  ANCHOR_OK:0.7,      // min correlation to trust a start point
-  MAXOUT:15e6,        // max pixels of the final image (iPhone canvas limit is ~16.7M)
-  TEX_MIN:6,          // min texture energy
-  DARK:45,            // min mean brightness
-  STEADY_OK:18,       // frame-difference limit while waiting for the first shot
-  ARM_TICKS:30,       // give up waiting for perfect first shot after this many ticks
-  CELL:0.2,           // coverage cell size (fraction of frame width)
-  TILE:128,           // tracking-map tile size (units)
-  MIN_SC:0.4, MAX_SC:2.4,
-  FOV:65,             // camera field of view along the long edge of the picture (degrees); used to turn tilt/turn into image warps
-  MAX_TILT:30         // don't take pictures when the phone is tilted more than this away from the start orientation
-};
+"use strict";
+const $=s=>document.querySelector(s);
 
-const $=id=>document.getElementById(id);
-const video=$('v'),ring=$('ring'),ringT=$('ringT'),l1=$('l1'),l2=$('l2'),mm=$('mm'),mmx=mm.getContext('2d'),toast=$('toast'),ov=$('ov'),ovx=ov.getContext('2d');
-const bMain=$('bMain'),bFinish=$('bFinish'),bTorch=$('bTorch'),bReset=$('bReset'),bSnap=$('bSnap'),bUndo=$('bUndo'),row2=$('row2');
-const CORNER_NAMES=['TL','TR','BR','BL'],CORNER_DESC=['top-left','top-right','bottom-right','bottom-left'];
+/* ---------- settings ---------- */
+const UN=[
+ {id:'uExposure',name:'Exposure',min:-2,max:3,step:.05,def:.6,h:'Linear sensor data is dark. Lift it back (stops).'},
+ {id:'uGamma',name:'Undo gamma',def:.6,h:'Back to linear light, the way a sensor counts photons.'},
+ {id:'uTone',name:'Undo tone curve',def:.9,h:'Reverses the S-curve that adds contrast.'},
+ {id:'uSat',name:'Undo saturation boost',def:.5,h:'Phones push color past what the scene had.'},
+ {id:'uSharp',name:'Undo sharpening',def:.8,h:'Removes the halos from edge enhancement.'},
+ {id:'uLocal',name:'Undo local contrast (HDR)',def:.4,h:'Flattens the detail boost added in HDR modes.'},
+ {id:'uGrain',name:'Restore noise (undo denoise)',def:.35,h:'Smoothing erases grain. This puts it back.'},
+ {id:'uVig',name:'Restore lens vignette',def:.3,h:'Shading correction brightens corners. Reverse it.'},
+ {id:'uMosaic',name:'Bayer mosaic',def:0,h:'One color per photosite, before demosaicing.'}
+];
+const BEND=[
+ {id:'uBlock',name:'Clock divider',def:0,h:'Slows the pixel clock: bigger blocks.'},
+ {id:'uCrush',name:'Bit crush',def:0,h:'Fewer bits per channel.'},
+ {id:'uShift',name:'Channel misalignment',def:0,h:'Red and blue lines drift apart.'},
+ {id:'uSwap',name:'Crossed wires',def:0,h:'Red, green and blue swap places.'},
+ {id:'uTear',name:'Sync tearing',def:0,h:'Scanlines lose their timing.'},
+ {id:'uRoll',name:'Vertical hold',def:0,h:'The picture rolls up the screen.'},
+ {id:'uHum',name:'Hum bars',def:0,h:'Mains hum rides through the signal.'},
+ {id:'uStarve',name:'Voltage starve',def:0,h:'Dim, banded and flickering.'},
+ {id:'uSolar',name:'Short circuit',def:0,h:'Bright values flip to negative.'},
+ {id:'uStuck',name:'Stuck bits',def:0,h:'Blocks of corrupted memory.'},
+ {id:'uSmear',name:'Capacitor smear',def:0,h:'Old frames refuse to leave.'},
+ {id:'uStatic',name:'Static',def:0,h:'Noise injected at the pins.'}
+];
+const ALL=[...UN,...BEND];
+const KEY='baresensor.v1';
+const state={vals:{},facing:'environment',lock:true,auto:false,fmt:'jpeg',glass:.3,panel:true};
+ALL.forEach(c=>state.vals[c.id]=c.def);
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(state,s,{vals:Object.assign(state.vals,s.vals||{})});}}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
 
-let stream=null,vtrack=null,phase='idle',wake=null;   // idle | setup (placing corners) | scanning | paused | done
-let origin=false,mcov=new Map(),lastM=null,snapReq=0;
-let dcx=0,dcy=0,dsc=1,dInit=false;     // eased pose used only for drawing, so the markers don't jump between tracker ticks
-let vw=0,vh=0,fw=0,fh=0,P0=1,HX=0,HY=0,N=0,FC=256;
-const cap=document.createElement('canvas'),capx=cap.getContext('2d',{willReadFrequently:true});
-const fcv=document.createElement('canvas'),fcx=fcv.getContext('2d',{willReadFrequently:true});
-const shotCv=document.createElement('canvas'),shotCx=shotCv.getContext('2d');
-let g=null,prevG=null,fg=null,h2=null,tox,toy,gidx,ta,mask=null;
-const tmpH=document.createElement('canvas'),tmpHx=tmpH.getContext('2d');
-let lastFr=1,stableN=0,failN=0,cx=0,cy=0,vx=0,vy=0,smSc=1,lost=false,placed=0,cb=null,focusRef=1e-6,tickN=0,Hcm=20,speed=0,armGood=0,armTicks=0,lastScore=0,relocIdx=0;
-let cov=new Map(),cs=64;
-let tiles=new Map();                 // sparse tracking map: gray + valid per tile, no size limit
-let shots=[];                        // stored shots {x,y,sc,allow,th,blob}
-let anchors=[];                      // 4 start points with persistent reference patches
-let keys=[];                         // invisible tracking points: one crisp reference patch per picture taken
-let mg=null,mv=null,gw=0,gh=0,rx0=0,ry0=0;
-let lastTick=0,torchOn=false;
-
-function say(msg,ms){toast.textContent=msg;toast.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>toast.style.display='none',ms||3500);}
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
-function flash(){const f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-
-/* ---------- Camera ---------- */
-$('open').onclick=async()=>{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('Camera not available. Open this page over https in Safari.');return;}
-  Hcm=parseFloat($('hcm').value)||20;
-  let motionP=Promise.resolve('granted');       // iOS only shows the motion-sensor prompt when asked straight from the tap
-  try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')motionP=DeviceOrientationEvent.requestPermission().catch(()=>'denied');}catch(e){}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});
-  }catch(e){alert('Could not open camera: '+e.message+'\nAllow camera access for this site and make sure it is served over https.');return;}
-  vtrack=stream.getVideoTracks()[0];
-  video.srcObject=stream;
-  try{await video.play();}catch(e){}
-  show('scan');
-  try{
-    const caps=vtrack.getCapabilities?vtrack.getCapabilities():{};
-    if(caps.torch)bTorch.hidden=false;
-    if(caps.focusMode&&caps.focusMode.includes('continuous'))vtrack.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
-  }catch(e){}
-  try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen');}catch(e){}
-  const init=()=>{if(video.videoWidth&&!origin)initGeometry();};
-  video.addEventListener('loadedmetadata',init);video.addEventListener('resize',init);
-  init();
-  phase='idle';setUI();
-  requestAnimationFrame(loop);
-  const perm=await motionP;
-  if(perm!=='granted')say('Motion sensors not allowed: tilt and up/down turning are not tracked, only sliding and spinning on the surface.',6000);
-  else setTimeout(()=>{if(!gyroOK)say('No motion sensor data: tilt is not tracked, only sliding and spinning on the surface.',6000);},2500);
-};
-bTorch.onclick=async()=>{torchOn=!torchOn;try{await vtrack.applyConstraints({advanced:[{torch:torchOn}]});}catch(e){say('Torch not supported here');torchOn=false;}};
-
-function initGeometry(){
-  vw=video.videoWidth;vh=video.videoHeight;if(!vw)return;
-  const k=CFG.TRACK_LONG/Math.max(vw,vh);
-  fw=Math.round(vw*k);fh=Math.round(vh*k);P0=vw/fw;
-  cap.width=fw;cap.height=fh;shotCv.width=vw;shotCv.height=vh;
-  g=new Uint8Array(fw*fh);prevG=null;
-  FC=Math.min(256,vw&~1,vh&~1);fcv.width=FC;fcv.height=FC;fg=new Uint8Array(FC*FC);h2=new Uint8Array((FC>>1)*(FC>>1));
-  HX=Math.floor(fw*0.35);HY=Math.floor(fh*0.35);
-  const ox=[],oy=[],gi=[];
-  const c0x=fw>>1,c0y=fh>>1;
-  for(let y=-HY;y<=HY;y+=2)for(let x=-HX;x<=HX;x+=2){ox.push(x);oy.push(y);gi.push((c0y+y)*fw+(c0x+x));}
-  N=ox.length;tox=Int16Array.from(ox);toy=Int16Array.from(oy);gidx=Int32Array.from(gi);ta=new Uint8Array(N);tv=new Uint8Array(N);
-  FL=(Math.max(fw,fh)/2)/Math.tan(CFG.FOV*Math.PI/360);
-  gr=new Uint8Array(fw*fh);grv=new Uint8Array(fw*fh);
-  cs=Math.max(8,Math.round(fw*CFG.CELL));
-  const mw=64,mh=Math.max(8,Math.round(64*fh/fw));         // feather mask
-  mask=document.createElement('canvas');mask.width=mw;mask.height=mh;
-  const mx=mask.getContext('2d'),im=mx.createImageData(mw,mh),f=0.22;
-  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
-    const dx=Math.min(x+0.5,mw-x-0.5)/mw,dy=Math.min(y+0.5,mh-y-0.5)/mh;
-    im.data[(y*mw+x)*4+3]=Math.round(255*Math.min(1,dx/f,dy/f));
-  }
-  mx.putImageData(im,0,0);
-}
-
-const INSET=0.05;
-
-/* ---------- 3D camera pose: phone motion sensors give tilt + turn; the tracker gives slide + height ----------
-   Every live frame is re-rendered as if the phone still had its starting orientation ("rectified"), so the
-   tracker only has to find slide, height and a small leftover turn, and every picture lands on the map flat. */
-const ID3=[1,0,0,0,1,0,0,0,1];
-const mmul=(A,B)=>[
-  A[0]*B[0]+A[1]*B[3]+A[2]*B[6],A[0]*B[1]+A[1]*B[4]+A[2]*B[7],A[0]*B[2]+A[1]*B[5]+A[2]*B[8],
-  A[3]*B[0]+A[4]*B[3]+A[5]*B[6],A[3]*B[1]+A[4]*B[4]+A[5]*B[7],A[3]*B[2]+A[4]*B[5]+A[5]*B[8],
-  A[6]*B[0]+A[7]*B[3]+A[8]*B[6],A[6]*B[1]+A[7]*B[4]+A[8]*B[7],A[6]*B[2]+A[7]*B[5]+A[8]*B[8]];
-const mT=A=>[A[0],A[3],A[6],A[1],A[4],A[7],A[2],A[5],A[8]];
-const Rzm=a=>{const c=Math.cos(a),s=Math.sin(a);return [c,-s,0,s,c,0,0,0,1];};
-const angBetween=(A,B)=>{let t=0;for(let i=0;i<9;i++)t+=A[i]*B[i];return Math.acos(Math.max(-1,Math.min(1,(t-1)/2)));};
-let orient=null,gyroOK=false,Rref=null,psi=0,Mt=ID3,Mn=ID3,Mraw=ID3,prevRaw=null,FL=250;
-let gr=null,grv=null,tv=null;          // rectified gray frame, its validity mask, and the tracker template's validity
-window.addEventListener('deviceorientation',e=>{if(e.beta==null)return;orient={a:e.alpha||0,b:e.beta,g:e.gamma||0};gyroOK=true;});
-function screenTheta(){                 // how the screen is turned relative to the phone body (video follows the screen)
-  let a=typeof window.orientation==='number'?window.orientation:(screen.orientation&&typeof screen.orientation.angle==='number'?-screen.orientation.angle:0);
-  a=(((a+180)%360)+360)%360-180;
-  if(vh>vw)return Math.abs(a)>90?Math.PI:0;
-  return a<0?-Math.PI/2:Math.PI/2;
-}
-function camR(){                        // rotation of the camera in the world (camera x right, y down, z forward)
-  if(!orient)return null;
-  const d=Math.PI/180,ca=Math.cos(orient.a*d),sa=Math.sin(orient.a*d),cb=Math.cos(orient.b*d),sb=Math.sin(orient.b*d),cg=Math.cos(orient.g*d),sg=Math.sin(orient.g*d);
-  const Rdev=mmul(mmul([ca,-sa,0,sa,ca,0,0,0,1],[1,0,0,0,cb,-sb,0,sb,cb]),[cg,0,sg,0,1,0,-sg,0,cg]);
-  const th=screenTheta(),c=Math.cos(th),s=Math.sin(th);
-  return mmul(Rdev,[c,-s,0,-s,-c,0,0,0,-1]);
-}
-// The surface is assumed to be square-on to the phone at the start. If the phone is already close to looking straight
-// down (a table) or straight ahead (a wall), snap to exactly that, so a slightly crooked start doesn't skew the scan.
-function levelRef(R){
-  if(!R)return R;
-  const D=Math.PI/180,f=[R[2],R[5],R[8]];
-  let t=null;
-  if(f[2]<-Math.cos(25*D))t=[0,0,-1];
-  else if(Math.abs(f[2])<Math.sin(20*D)){const h=Math.hypot(f[0],f[1])||1;t=[f[0]/h,f[1]/h,0];}
-  if(!t)return R;
-  const a=[f[1]*t[2]-f[2]*t[1],f[2]*t[0]-f[0]*t[2],f[0]*t[1]-f[1]*t[0]],c=f[0]*t[0]+f[1]*t[1]+f[2]*t[2];
-  if(c<-0.999)return R;
-  const K=[0,-a[2],a[1],a[2],0,-a[0],-a[1],a[0],0],K2=mmul(K,K),k=1/(1+c);
-  const Rr=[1+K[0]+K2[0]*k,K[1]+K2[1]*k,K[2]+K2[2]*k,K[3]+K2[3]*k,1+K[4]+K2[4]*k,K[5]+K2[5]*k,K[6]+K2[6]*k,K[7]+K2[7]*k,1+K[8]+K2[8]*k];
-  return mmul(Rr,R);
-}
-const rawM=()=>{const R=Rref?camR():null;return R?mmul(mT(R),Rref):ID3;};   // start-orientation ray -> current camera ray
-const withPsi=m=>psi?mmul(m,Rzm(psi)):m;
-// re-render the live frame in the start orientation
-function rectify(){
-  const m=Mt,cxp=fw/2,cyp=fh/2,inv=1/FL,xa=fw*INSET,xb=fw*(1-INSET),ya=fh*INSET,yb=fh*(1-INSET);
-  let i=0;
-  for(let y=0;y<fh;y++){
-    const ry=(y+0.5-cyp)*inv;
-    for(let x=0;x<fw;x++,i++){
-      const rx=(x+0.5-cxp)*inv,Z=m[6]*rx+m[7]*ry+m[8];
-      if(Z<0.05){grv[i]=0;gr[i]=0;continue;}
-      const iz=FL/Z,u=cxp+(m[0]*rx+m[1]*ry+m[2])*iz,v=cyp+(m[3]*rx+m[4]*ry+m[5])*iz;
-      if(u<xa||u>xb||v<ya||v>yb){grv[i]=0;gr[i]=0;continue;}
-      const uu=u-0.5,vv=v-0.5,x0=Math.floor(uu),y0=Math.floor(vv),ax=uu-x0,ay=vv-y0,j=y0*fw+x0;
-      gr[i]=((g[j]*(1-ax)+g[j+1]*ax)*(1-ay)+(g[j+fw]*(1-ax)+g[j+fw+1]*ax)*ay+0.5)|0;grv[i]=1;
-    }
-  }
-}
-// where a map point shows up in the live view (tracking px), or null when it is behind the camera
-function mapToLive(m,gx,gy,pcx,pcy,psc){
-  const rx=(gx-pcx)/psc/FL,ry=(gy-pcy)/psc/FL,Z=m[6]*rx+m[7]*ry+m[8];
-  if(Z<0.05)return null;
-  const iz=FL/Z;return [fw/2+(m[0]*rx+m[1]*ry+m[2])*iz,fh/2+(m[3]*rx+m[4]*ry+m[5])*iz];
-}
-// where the real optical axis meets the surface, in rectified-frame px (the on-screen target)
-function liveCenterRef(){const w=Mt[8];if(w<0.2)return [fw/2,fh/2];return [fw/2+FL*Mt[6]/w,fh/2+FL*Mt[7]/w];}
-// the four corners of a picture's usable area, on the map
-function quadOf(m,x,y,sc){
-  const out=[];
-  for(const [fx,fy] of [[INSET,INSET],[1-INSET,INSET],[1-INSET,1-INSET],[INSET,1-INSET]]){
-    const rx=(fx*fw-fw/2)/FL,ry=(fy*fh-fh/2)/FL,Z=Math.max(0.05,m[2]*rx+m[5]*ry+m[8]),iz=FL/Z;
-    out.push([x+(m[0]*rx+m[3]*ry+m[6])*iz*sc,y+(m[1]*rx+m[4]*ry+m[7])*iz*sc]);
-  }
-  return out;
-}
-
-/* ---------- Coverage grid (best shot quality per cell) ---------- */
-const ck=(i,j)=>(i+20000)*40000+(j+20000);
-function cellsFor(px,py,sc,Q,cm=cov,force=false){
-  const hw=fw*sc*0.45,hh=fh*sc*0.45;
-  const i0=Math.floor((px-hw)/cs),i1=Math.floor((px+hw)/cs),j0=Math.floor((py-hh)/cs),j1=Math.floor((py+hh)/cs);
-  let n=0,nNew=0,nBet=0;const allow=[],all=[];
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
-    const ux=(i+0.5)*cs,uy=(j+0.5)*cs;
-    if(ux<px-hw||ux>px+hw||uy<py-hh||uy>py+hh)continue;
-    const ra=Math.floor((ux-px)/sc+fw/2),rb=Math.floor((uy-py)/sc+fh/2);       // is this cell really inside the (turned/tilted) view?
-    if(ra<0||rb<0||ra>=fw||rb>=fh||!grv[rb*fw+ra])continue;
-    n++;const k=ck(i,j);all.push(k);
-    const e=cm.get(k);
-    if(e===undefined){nNew++;allow.push([i,j]);}
-    else if(force||Q>e*1.15){allow.push([i,j]);if(!force&&Q>e*1.3)nBet++;}
-  }
-  return {n,nNew,nBet,allow,all};
-}
-function markCells(all,Q,cm=cov){for(const k of all){const e=cm.get(k);if(e===undefined||Q>e)cm.set(k,Q);}}
-
-/* ---------- Sparse tracking map (tiles of gray + valid) ---------- */
-const tk=(ti,tj)=>(ti+8192)*16384+(tj+8192);
-function paintLo(px,py,sc,aset){
-  const T=CFG.TILE,hw=fw*sc*(0.5-INSET),hh=fh*sc*(0.5-INSET);
-  const u0=Math.floor(px-hw),u1=Math.ceil(px+hw),v0=Math.floor(py-hh),v1=Math.ceil(py+hh);
-  const inv=1/sc,ax=fw/2,ay=fh/2;
-  for(let tj=Math.floor(v0/T);tj<=Math.floor((v1-1)/T);tj++)for(let ti=Math.floor(u0/T);ti<=Math.floor((u1-1)/T);ti++){
-    const key=tk(ti,tj);let t=tiles.get(key);
-    if(!t){t={g:new Uint8Array(T*T),v:new Uint8Array(T*T)};tiles.set(key,t);}
-    const xs=Math.max(u0,ti*T),xe=Math.min(u1,(ti+1)*T),ys=Math.max(v0,tj*T),ye=Math.min(v1,(tj+1)*T);
-    for(let v=ys;v<ye;v++){
-      const b=((v+0.5-py)*inv+ay)|0;if(b<0||b>=fh)continue;
-      for(let u=xs;u<xe;u++){
-        const a=((u+0.5-px)*inv+ax)|0;if(a<0||a>=fw)continue;
-        if(!grv[b*fw+a])continue;                 // outside the live view once tilt/turn is undone
-        const idx=(v-tj*T)*T+(u-ti*T);
-        if(aset&&t.v[idx]&&!aset.has(ck(Math.floor(u/cs),Math.floor(v/cs))))continue;
-        t.g[idx]=gr[b*fw+a];t.v[idx]=1;
-      }
-    }
-  }
-}
-function fetchRegion(px,py,R,sc){
-  const T=CFG.TILE;
-  const hx=Math.ceil(HX*Math.max(1.3,sc*1.3))+R+3,hy=Math.ceil(HY*Math.max(1.3,sc*1.3))+R+3;
-  const u0=Math.floor(px-hx),u1=Math.ceil(px+hx),v0=Math.floor(py-hy),v1=Math.ceil(py+hy);
-  gw=u1-u0;gh=v1-v0;if(gw<8||gh<8)return false;
-  mg=new Uint8Array(gw*gh);mv=new Uint8Array(gw*gh);let any=false;
-  for(let tj=Math.floor(v0/T);tj<=Math.floor((v1-1)/T);tj++)for(let ti=Math.floor(u0/T);ti<=Math.floor((u1-1)/T);ti++){
-    const t=tiles.get(tk(ti,tj));if(!t)continue;any=true;
-    const xs=Math.max(u0,ti*T),xe=Math.min(u1,(ti+1)*T),ys=Math.max(v0,tj*T),ye=Math.min(v1,(tj+1)*T),len=xe-xs;
-    for(let v=ys;v<ye;v++){
-      const s0=(v-tj*T)*T+(xs-ti*T),d0=(v-v0)*gw+(xs-u0);
-      mg.set(t.g.subarray(s0,s0+len),d0);mv.set(t.v.subarray(s0,s0+len),d0);
-    }
-  }
-  rx0=u0;ry0=v0;return any;
-}
-
-/* ---------- Tracking (template matching against the tile map) ---------- */
-function score(ccx,ccy,sc,step,minFrac){
-  let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0,tot=0;
-  for(let i=0;i<N;i+=step){
-    tot++;
-    if(!tv[i])continue;
-    const u=ccx+tox[i]*sc-rx0+0.5,v=ccy+toy[i]*sc-ry0+0.5;
-    if(u<0||v<0)continue;
-    const xi=u|0,yi=v|0;if(xi>=gw||yi>=gh)continue;
-    const k=yi*gw+xi;if(!mv[k])continue;
-    const a=ta[i],b=mg[k];
-    n++;sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b;
-  }
-  if(n<tot*minFrac||n<30)return -1;
-  const va=saa-sa*sa/n,vb=sbb-sb*sb/n;
-  if(va<n*4||vb<n*4)return -1;               // flat / featureless
-  return (sab-sa*sb/n)/Math.sqrt(va*vb);
-}
-const parab=(c,l,r)=>{const d=l-2*c+r;return Math.abs(d)<1e-9?0:Math.max(-0.5,Math.min(0.5,0.5*(l-r)/d));};
-
-// template = the middle of the rectified frame, optionally turned by d radians about the view centre
-function fillTemplate(d){
-  if(d===0){for(let i=0;i<N;i++){const j=gidx[i];ta[i]=gr[j];tv[i]=grv[j];}return;}
-  const c=Math.cos(d),s=Math.sin(d),c0x=fw>>1,c0y=fh>>1;
-  for(let i=0;i<N;i++){
-    const x=Math.round(c0x+tox[i]*c-toy[i]*s),y=Math.round(c0y+tox[i]*s+toy[i]*c);
-    if(x<0||y<0||x>=fw||y>=fh){tv[i]=0;continue;}
-    const j=y*fw+x;ta[i]=gr[j];tv[i]=grv[j];
-  }
-}
-const ROT_STEPS=[-4,-1.8,-0.8,-0.3,0.3,0.8,1.8,4].map(d=>d*Math.PI/180);
-function doTrack(px,py,sc,R,wasLost){
-  if(!fetchRegion(px,py,R,sc))return null;
-  fillTemplate(0);
-  const sC=R>60?3:2,x0=Math.round(px),y0=Math.round(py);
-  let best=-2,bx=x0,by=y0;
-  for(let dy=-R;dy<=R;dy+=sC)for(let dx=-R;dx<=R;dx+=sC){
-    const s=score(x0+dx,y0+dy,sc,5,0.25);if(s>best){best=s;bx=x0+dx;by=y0+dy;}
-  }
-  if(best<0)return null;
-  let rb=-2,rx=bx,ry=by;
-  for(let dy=-sC;dy<=sC;dy++)for(let dx=-sC;dx<=sC;dx++){
-    const s=score(bx+dx,by+dy,sc,1,0.25);if(s>rb){rb=s;rx=bx+dx;ry=by+dy;}
-  }
-  if(rb<0)return null;
-  let fx=rx,fy=ry;
-  {const l=score(rx-1,ry,sc,1,0.3),r=score(rx+1,ry,sc,1,0.3),u=score(rx,ry-1,sc,1,0.3),d=score(rx,ry+1,sc,1,0.3);
-   if(l>=0&&r>=0)fx+=parab(rb,l,r);if(u>=0&&d>=0)fy+=parab(rb,u,d);}
-  let outSc=sc,fs=rb;
-  const ratio=wasLost?1.07:1.04,half=wasLost?9:6;
-  const S=[],V=[];let bi=-1,bv=-2;
-  for(let k=-half;k<=half;k++){
-    const s=sc*Math.pow(ratio,k);S.push(s);
-    const v=(s<CFG.MIN_SC||s>CFG.MAX_SC)?-1:score(fx,fy,s,1,0.25);
-    V.push(v);if(v>bv){bv=v;bi=S.length-1;}
-  }
-  if(bi>=0&&bv>0){
-    outSc=S[bi];
-    if(bi>0&&bi<S.length-1&&V[bi-1]>=0&&V[bi+1]>=0)outSc*=Math.pow(ratio,parab(V[bi],V[bi-1],V[bi+1]));
-    let b2=-2,ax=rx,ay=ry;
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const s=score(rx+dx,ry+dy,outSc,1,0.25);if(s>b2){b2=s;ax=rx+dx;ay=ry+dy;}}
-    if(b2>0){fx=ax;fy=ay;fs=b2;}
-  }
-  // leftover turn about the optical axis (the motion sensors drift a little): try small turns of the template
-  let dpsi=0;
-  if(fs>0.2){
-    const sAt=d=>{fillTemplate(d);return score(fx,fy,outSc,1,0.25);};
-    let bs=fs,bd=0;
-    for(const dd of ROT_STEPS){const s=sAt(dd);if(s>bs){bs=s;bd=dd;}}
-    const h=0.0026,sl=sAt(bd-h),sr=sAt(bd+h),den=sl-2*bs+sr;      // smooth (sub-step) estimate from the three scores around the best turn
-    dpsi=(sl>=0&&sr>=0&&den<-1e-7)?bd+h*Math.max(-1,Math.min(1,0.5*(sl-sr)/den)):bd;
-    fillTemplate(dpsi);                                              // re-fit the position with the turned template
-    let b3=-2,qx=Math.round(fx),qy=Math.round(fy);
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const s=score(Math.round(fx)+dx,Math.round(fy)+dy,outSc,1,0.25);if(s>b3){b3=s;qx=Math.round(fx)+dx;qy=Math.round(fy)+dy;}}
-    if(b3>0){
-      fx=qx;fy=qy;fs=b3;
-      const l=score(qx-1,qy,outSc,1,0.3),r=score(qx+1,qy,outSc,1,0.3),u=score(qx,qy-1,outSc,1,0.3),d=score(qx,qy+1,outSc,1,0.3);
-      if(l>=0&&r>=0)fx+=parab(b3,l,r);if(u>=0&&d>=0)fy+=parab(b3,u,d);
-    }
-    fillTemplate(0);
-  }
-  return {x:fx,y:fy,sc:outSc,score:fs,dpsi};
-}
-
-/* ---------- Start points (4 anchors with permanent reference patches) ---------- */
-const PH=20,PN=400;                 // patch is 40x40 sampled every 2px
-const ptx=new Int8Array(PN),pty=new Int8Array(PN);
-{let i=0;for(let y=-PH;y<PH;y+=2)for(let x=-PH;x<PH;x+=2){ptx[i]=x;pty[i]=y;i++;}}
-
-// place a corner exactly at the centre of the current view (where the on-screen target is); returns patch variance
-function addCorner(){
-  const [pa,pb]=liveCenterRef();         // the target is the real optical axis, which moves off the frame centre when tilted
-  const pv=new Uint8Array(PN);let s=0,s2=0;
-  for(let i=0;i<PN;i++){                 // patch is sampled in global units, so it stays valid at any height
-    const x=Math.max(0,Math.min(fw-1,Math.round(pa+ptx[i]/smSc))),y=Math.max(0,Math.min(fh-1,Math.round(pb+pty[i]/smSc)));
-    const v=gr[y*fw+x];pv[i]=v;s+=v;s2+=v*v;
-  }
-  anchors.push({name:CORNER_NAMES[anchors.length],gx:cx+(pa-fw/2)*smSc,gy:cy+(pb-fh/2)*smSc,pv});
-  return s2/PN-(s/PN)*(s/PN);
-}
-function cornerHint(){
-  const n=anchors.length;
-  return n<4?'Corner '+(n+1)+' of 4: put the target on the '+CORNER_DESC[n]+' corner, then tap Place corner':'All 4 corners set. Tap Start scan';
-}
-// every picture taken leaves behind an invisible tracking point: the most textured patch near the view centre,
-// stored permanently in map coordinates. They are used to correct drift and to find your place again after tracking is lost.
-function addKey(){
-  if(keys.length>=3000)return;
-  const ext=PH/smSc+2;
-  let best=-1,bdx=0,bdy=0;
-  for(let dy=-24;dy<=24;dy+=12)for(let dx=-40;dx<=40;dx+=20){
-    const lx=fw/2+dx,ly=fh/2+dy;
-    if(lx<ext||lx>fw-1-ext||ly<ext||ly>fh-1-ext)continue;
-    if(!grv[Math.round(ly-ext)*fw+Math.round(lx-ext)]||!grv[Math.round(ly-ext)*fw+Math.round(lx+ext)]||!grv[Math.round(ly+ext)*fw+Math.round(lx-ext)]||!grv[Math.round(ly+ext)*fw+Math.round(lx+ext)])continue;
-    let s=0,s2=0;
-    for(let i=0;i<PN;i++){const v=gr[Math.round(ly+pty[i]/smSc)*fw+Math.round(lx+ptx[i]/smSc)];s+=v;s2+=v*v;}
-    const va=s2/PN-(s/PN)*(s/PN);if(va>best){best=va;bdx=dx;bdy=dy;}
-  }
-  if(best<16)return;                       // too flat to be a useful reference
-  const lx=fw/2+bdx,ly=fh/2+bdy,pv=new Uint8Array(PN);
-  for(let i=0;i<PN;i++)pv[i]=gr[Math.round(ly+pty[i]/smSc)*fw+Math.round(lx+ptx[i]/smSc)];
-  keys.push({gx:cx+bdx*smSc,gy:cy+bdy*smSc,pv});
-}
-// the start points plus the few invisible points closest to the middle of the view
-function correctionCands(){
-  const out=anchors.slice();
-  if(keys.length){
-    const vis=[];
-    for(const k of keys){
-      const lx=fw/2+(k.gx-cx)/smSc,ly=fh/2+(k.gy-cy)/smSc;
-      if(lx<PH+6||lx>fw-PH-6||ly<PH+6||ly>fh-PH-6)continue;
-      vis.push([(lx-fw/2)*(lx-fw/2)+(ly-fh/2)*(ly-fh/2),k]);
-    }
-    vis.sort((a,b)=>a[0]-b[0]);
-    for(let i=0;i<Math.min(4,vis.length);i++)out.push(vis[i][1]);
-  }
-  return out;
-}
-// find anchor patch in the live gray image around (lx0,ly0)
-function matchAnchor(a,lx0,ly0,Rx,Ry,step,scs,pstep){
-  let best={score:-2,lx:lx0,ly:ly0,s:scs[0]};
-  for(let si=0;si<scs.length;si++){
-    const s=scs[si],inv=1/s;
-    for(let dy=-Ry;dy<=Ry;dy+=step)for(let dx=-Rx;dx<=Rx;dx+=step){
-      const lx=lx0+dx,ly=ly0+dy;
-      let n=0,sa=0,sb=0,saa=0,sbb=0,sab=0,tot=0;
-      for(let i=0;i<PN;i+=pstep){
-        tot++;
-        const u=lx+ptx[i]*inv+0.5,v=ly+pty[i]*inv+0.5;
-        if(u<0||v<0)continue;
-        const xi=u|0,yi=v|0;if(xi>=fw||yi>=fh)continue;
-        if(!grv[yi*fw+xi])continue;
-        const b=gr[yi*fw+xi],a2=a.pv[i];
-        n++;sa+=a2;sb+=b;saa+=a2*a2;sbb+=b*b;sab+=a2*b;
-      }
-      if(n<tot*0.75||n<30)continue;
-      const va=saa-sa*sa/n,vb=sbb-sb*sb/n;if(va<n*4||vb<n*4)continue;
-      const r=(sab-sa*sb/n)/Math.sqrt(va*vb);
-      if(r>best.score)best={score:r,lx,ly,s};
-    }
-  }
-  return best;
-}
-const fromAnchor=(a,m)=>({x:a.gx-(m.lx-fw/2)*m.s,y:a.gy-(m.ly-fh/2)*m.s,s:m.s});
-
-// tracking lost: look for the home point (and one other start point per tick) anywhere in the live view
-function relocalize(){
-  if(!anchors.length)return false;
-  // candidates: home, the invisible point nearest to where tracking was last good, and two more taken in rotation
-  const cands=[[anchors[0],3]];
-  const pool=anchors.slice(1).concat(keys);
-  if(keys.length){
-    let n1=null,nd=1e18;
-    for(const k of keys){const d=(k.gx-cx)*(k.gx-cx)+(k.gy-cy)*(k.gy-cy);if(d<nd){nd=d;n1=k;}}
-    cands.push([n1,4]);
-  }
-  for(let j=0;j<(keys.length?2:1)&&pool.length;j++)cands.push([pool[relocIdx++%pool.length],keys.length?4:3]);
-  const scs=[0.88,0.94,1,1.06,1.12].map(k=>smSc*k).filter(s=>s>=CFG.MIN_SC&&s<=CFG.MAX_SC);
-  let bA=null,bM=null;
-  for(const [a,st] of cands){
-    const m=matchAnchor(a,fw/2,fh/2,Math.floor(fw/2-PH-4),Math.floor(fh/2-PH-4),st,scs,2);
-    if(!bM||m.score>bM.score){bM=m;bA=a;}
-  }
-  if(!bM||bM.score<0.55)return false;
-  const m2=matchAnchor(bA,bM.lx,bM.ly,2,2,1,[bM.s*0.97,bM.s,bM.s*1.03],1);
-  if(m2.score<CFG.ANCHOR_OK)return false;
-  const p=fromAnchor(bA,m2);cx=p.x;cy=p.y;smSc=p.s;return true;
-}
-// while tracking: use any visible start point to remove drift (gently)
-function anchorCorrect(){
-  let bA=null,bM=null;
-  for(const a of correctionCands()){
-    const lx=fw/2+(a.gx-cx)/smSc,ly=fh/2+(a.gy-cy)/smSc;
-    if(lx<PH+6||lx>fw-PH-6||ly<PH+6||ly>fh-PH-6)continue;
-    const m=matchAnchor(a,lx,ly,8,8,2,[smSc*0.97,smSc,smSc*1.03],2);
-    if(!bM||m.score>bM.score){bM=m;bA=a;}
-  }
-  if(bM&&bM.score>=CFG.ANCHOR_OK){
-    const p=fromAnchor(bA,bM),dx=p.x-cx,dy=p.y-cy;
-    if(Math.hypot(dx,dy)<40){cx+=dx*0.3;cy+=dy*0.3;smSc*=Math.pow(p.s/smSc,0.3);}
-  }
-}
-
-/* ---------- Per-frame processing ---------- */
-function loop(t){
-  requestAnimationFrame(loop);
-  if(origin&&phase!=='done'&&g){          // ease the drawn pose toward the latest tracked pose every frame
-    Mn=withPsi(rawM());                   // turn/tilt comes straight from the sensors, so markers stay glued to the surface
-    if(!dInit||Math.hypot(cx-dcx,cy-dcy)>60*smSc||lost){dcx=cx;dcy=cy;dsc=smSc;dInit=true;}
-    else{dcx+=(cx-dcx)*0.4;dcy+=(cy-dcy)*0.4;dsc+=(smSc-dsc)*0.25;}
-    drawOverlay();
-  }
-  if(phase==='done'||!g||video.readyState<2||t-lastTick<CFG.TICK_MS)return;
-  const dt=lastTick?t-lastTick:CFG.TICK_MS;lastTick=t;
-  try{process(dt);}catch(e){console.error(e);}
-}
-
-function process(dt){
-  capx.drawImage(video,0,0,fw,fh);
-  const d=capx.getImageData(0,0,fw,fh).data;
-  const n=fw*fh;let mean=0;
-  for(let i=0,j=0;j<n;i+=4,j++){const v=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;g[j]=v;mean+=v;}
-  mean/=n;
-  let diff=0;
-  if(prevG){let dd=0,cc=0;for(let i=0;i<n;i+=4){dd+=Math.abs(g[i]-prevG[i]);cc++;}diff=dd/cc;}
-  else prevG=new Uint8Array(n);
-  prevG.set(g);
-  // focus: fine-scale vs coarse-scale gradient energy on a native-resolution centre crop (blur lowers it)
-  fcx.drawImage(video,(vw-FC)/2,(vh-FC)/2,FC,FC,0,0,FC,FC);
-  const fd=fcx.getImageData(0,0,FC,FC).data;
-  for(let i=0,j=0;j<FC*FC;i+=4,j++)fg[j]=(fd[i]*77+fd[i+1]*150+fd[i+2]*29)>>8;
-  let e1=0;
-  for(let y=0;y<FC-1;y++)for(let x=0;x<FC-1;x++){const i=y*FC+x,a=fg[i+1]-fg[i],b=fg[i+FC]-fg[i];e1+=a*a+b*b;}
-  e1/=(FC-1)*(FC-1);
-  const H2=FC>>1;
-  for(let y=0;y<H2;y++)for(let x=0;x<H2;x++){const i=2*y*FC+2*x;h2[y*H2+x]=(fg[i]+fg[i+1]+fg[i+FC]+fg[i+FC+1])>>2;}
-  let e2=0;
-  for(let y=0;y<H2-1;y++)for(let x=0;x<H2-1;x++){const i=y*H2+x,a=h2[i+1]-h2[i],b=h2[i+H2]-h2[i];e2+=a*a+b*b;}
-  e2/=(H2-1)*(H2-1);
-  const focus=e2>CFG.TEX_MIN?e1/(e2+1e-3):0;
-  if(focus>0)focusRef=Math.max(focusRef*0.99,focus);
-  const fr=focus>0?Math.min(1,focus/focusRef):0;
-  lastFr=fr;
-  const m={mean,diff,fr,tex:e2};
-  lastM=m;
-  tickN++;
-  if(origin){Mraw=rawM();Mt=withPsi(Mraw);rectify();}
-  else{Mraw=ID3;Mt=ID3;gr.set(g);grv.fill(1);}
-  if(snapReq&&performance.now()>snapReq){endSnap();say(lost?'Snap failed: tracking lost':'Snap timed out: hold still so it can focus, then try again',3500);}
-  if(!origin){armStep(m);drawOverlay();}
-  else{trackStep(m,dt);drawOverlay();}
-  if(tickN%3===0)drawMM();
-}
-
-function quality(m){
-  if(m.mean<CFG.DARK)return['red','Too dark','Add light'];
-  if(m.tex<CFG.TEX_MIN)return['red','No detail','Aim at a printed or textured surface'];
-  if(m.fr<CFG.FOCUS_WARN)return['red','Out of focus','Hold still and let it focus'];
-  if(m.fr<CFG.FOCUS_OK||m.diff>CFG.STEADY_OK)return['yellow','Almost…','Hold still'];
-  return['green','Good','Sharp and steady'];
-}
-function setRing(col,txt,a,b){ring.className=col;ringT.textContent=txt||'';l1.textContent=a||'';l2.textContent=b||'';}
-
-function armStep(m){
-  const q=quality(m);
-  setRing(q[0],'',q[0]==='green'?'Ready':q[1],q[0]==='green'?'Put the target on the top-left corner, then tap Place corner 1':q[2]);
-}
-
-// corner 1 sets the map origin; the tracking map is then painted (without storing shots) as you move to the other corners
-function placeFirstCorner(){
-  const m=lastM;if(!m||!g)return;
-  const q=quality(m);
-  if(q[0]==='red'){say(q[1]+': '+q[2]);return;}
-  tiles=new Map();shots=[];cb=null;cov=new Map();mcov=new Map();anchors=[];keys=[];
-  Rref=gyroOK?levelRef(camR()):null;psi=0;prevRaw=null;dInit=false;     // this orientation defines "flat" for the whole scan
-  Mraw=rawM();Mt=Mraw;Mn=Mt;rectify();                                  // the first picture is flattened too
-  Hcm=parseFloat($('hcm').value)||Hcm;
-  cx=fw/2;cy=fh/2;vx=vy=0;smSc=1;lost=false;failN=0;speed=0;stableN=0;lastScore=1;
-  const c=cellsFor(cx,cy,1,1,mcov);
-  paintLo(cx,cy,1,null);markCells(c.all,1,mcov);
-  const va=addCorner();
-  origin=true;phase='setup';
-  flash();setUI();
-  say(va<4?'Little detail at this corner: it will work as a marker but cannot help recover lost tracking.':'Corner 1 (home) set. Move to the top-right corner at the same height.',4500);
-}
-function placeNextCorner(){
-  if(!origin||lost||failN>0||lastScore<0.45||!lastM){say('Tracking lost: move back over the area you already passed, then place the corner.');return;}
-  const va=addCorner();                      // works whenever tracking holds, even if the ring is yellow
-  flash();setUI();
-  say(va<4?'Little detail at this corner: it is a marker only.':lastM.fr<CFG.FOCUS_WARN?'Corner placed (a bit blurry).':cornerHint(),3500);
-}
-
-// store a shot: paint the tracking map now, keep the full-res frame as a compressed JPEG for the final stitch
-function takeShot(c,Q){
-  const allow=c.allow.length===c.n?null:c.allow;
-  const aset=allow?new Set(allow.map(a=>ck(a[0],a[1]))):null;
-  paintLo(cx,cy,smSc,aset);
-  shotCx.drawImage(video,0,0,vw,vh);
-  const th=document.createElement('canvas');th.width=96;th.height=Math.max(2,Math.round(96*fh/fw));
-  th.getContext('2d').drawImage(cap,0,0,th.width,th.height);
-  const s={x:cx,y:cy,sc:smSc,allow,th,blob:null,M:Mt.slice(),q:quadOf(Mt,cx,cy,smSc)};   // the full 3D pose is kept so the final stitch can flatten this picture
-  shots.push(s);
-  shotCv.toBlob(b=>{s.blob=b;},'image/jpeg',0.88);
-  const qx=s.q.map(p=>p[0]),qy=s.q.map(p=>p[1]),bx0=Math.min(...qx),by0=Math.min(...qy),bx1=Math.max(...qx),by1=Math.max(...qy);
-  if(!cb)cb={x0:bx0,y0:by0,x1:bx1,y1:by1};
-  else{cb.x0=Math.min(cb.x0,bx0);cb.y0=Math.min(cb.y0,by0);cb.x1=Math.max(cb.x1,bx1);cb.y1=Math.max(cb.y1,by1);}
-  markCells(c.all,Q);placed=shots.length;addKey();updateInfo();
-}
-
-function homeHint(){
-  const tl=anchors[0];if(!tl)return 'Move back over the area you already scanned';
-  let dx=tl.gx-cx,dy=tl.gy-cy;const arrows=['→','↘','↓','↙','←','↖','↑','↗'];
-  const lp=mapToLive(Mt,tl.gx,tl.gy,cx,cy,smSc);if(lp){dx=lp[0]-fw/2;dy=lp[1]-fh/2;}      // direction as seen on screen, not on the map
-  const idx=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
-  const d=Math.hypot(tl.gx-cx,tl.gy-cy)/(fw*smSc);
-  return 'Return to the top-left START point '+arrows[idx]+(d>0.6?' (about '+d.toFixed(1)+' screens away)':'');
-}
-
-function trackStep(m,dt){
-  const rotStep=prevRaw?angBetween(prevRaw,Mraw):0;prevRaw=Mraw;     // how far the phone turned since the last tick (radians)
-  const R0=lost?100:Math.max(26,Math.round(20+Math.hypot(vx,vy)*1.6));
-  const R=Math.min(150,Math.round(R0*Math.max(1,dt/CFG.TICK_MS)));   // widen the search if the phone stalled for a moment
-  let r=doTrack(cx+(lost?0:vx),cy+(lost?0:vy),smSc,R,lost);
-  if(r&&r.score<CFG.LOST_SCORE)r=null;
-  if(!r){
-    failN++;stableN=0;vx=vy=0;speed=0;
-    if(failN>=CFG.FAILS)lost=true;
-    if(lost&&relocalize()){lost=false;failN=0;setRing('yellow','','Found the start point','Hold steady for a moment');return;}
-    if(lost)setRing('red','!','Tracking lost',homeHint());
-    else setRing('yellow','','Tracking…','Hold steady');
-    return;
-  }
-  const wasLost=lost;lost=false;failN=0;
-  const nvx=r.x-cx,nvy=r.y-cy;
-  speed=Math.hypot(nvx,nvy);
-  vx=0.5*vx+0.5*nvx;vy=0.5*vy+0.5*nvy;
-  cx=r.x;cy=r.y;
-  const oldSc=smSc;
-  if(wasLost)smSc=r.sc;
-  else if(phase==='setup'){if(Math.abs(r.sc/smSc-1)>0.03)smSc=0.8*smSc+0.2*r.sc;}   // setup: ignore small scale noise, follow big changes slowly
-  else smSc=0.35*smSc+0.65*r.sc;
-  smSc=Math.max(CFG.MIN_SC,Math.min(CFG.MAX_SC,smSc));
-  lastScore=r.score;
-  if(r.dpsi){                               // leftover turn: this frame uses all of it; the slow sensor drift (psi) learns a little of it each tick
-    psi+=0.15*r.dpsi;
-    Mt=mmul(Mt,Rzm(r.dpsi));rectify();
-  }
-  if(wasLost||Math.abs(smSc/oldSc-1)>0.05)stableN=0;else stableN++;
-  if(tickN%4===0)anchorCorrect();
-  const tooFast=speed/smSc>CFG.SPEED*fw||rotStep>0.05;      // sliding fast or turning fast (more than ~3° per tick) blurs the picture
-  const scaleOut=smSc<0.5||smSc>1.9;
-  const tiltOut=Mt[8]<Math.cos(CFG.MAX_TILT*Math.PI/180);
-  const qf=Math.max(0.3,Mt[8]);             // pictures taken square-on beat tilted ones when they cover the same spot
-  const tiltDeg=Math.round(Math.acos(Math.min(1,Mt[8]))*180/Math.PI),turnDeg=Math.round(Math.atan2(Mt[3]-Mt[1],Mt[0]+Mt[4])*180/Math.PI);
-  let col,a;
-  if(phase==='setup'){                      // never red while placing corners: tracking is what matters here
-    if(m.fr<CFG.FOCUS_WARN){col='yellow';a='Hold still to focus';}
-    else if(tooFast){col='yellow';a='Slow down';}
-    else{col='green';a='Tracking';}
-  }
-  else if(phase==='paused'){col='yellow';a='Paused';}
-  else if(m.fr<CFG.FOCUS_WARN){col='red';a='Out of focus';}
-  else if(tooFast){col='yellow';a='Slow down';}
-  else if(scaleOut){col='yellow';a=smSc<0.5?'Too close to start height':'Too far from start height';}
-  else if(tiltOut){col='yellow';a='Hold the phone flatter';}
-  else if(m.fr<CFG.FOCUS_OK){col='yellow';a='Refocusing…';}
-  else{col='green';a=phase==='setup'?'Tracking':snapReq?'Snapping…':'Capturing';}
-  const pose=' · '+(gyroOK?'tilt '+tiltDeg+'° · ':'')+'turn '+turnDeg+'°';
-  setRing(col,Math.round(smSc*100)+'%',a,phase==='setup'?cornerHint()+pose:'Height ≈ '+(Hcm*smSc).toFixed(0)+' cm'+pose+' · '+placed+' shots');
-  if(phase==='setup'){                      // map-only painting so tracking survives the walk between corners
-    if(speed/smSc<=CFG.SPEED*fw*2&&m.fr>=CFG.FOCUS_WARN&&stableN>=1&&lastScore>=0.5){   // paint often and loosely so the map keeps up with you
-      const c=cellsFor(cx,cy,smSc,1,mcov);
-      if(c.n>0&&c.nNew/c.n>=0.12){
-        const aset=c.allow.length===c.n?null:new Set(c.allow.map(q=>ck(q[0],q[1])));
-        paintLo(cx,cy,smSc,aset);markCells(c.all,1,mcov);addKey();
-      }
-    }
-    return;
-  }
-  if(phase==='scanning'&&snapReq&&speed/smSc<=CFG.SPEED*fw*1.8&&m.fr>=CFG.FOCUS_WARN&&stableN>=1&&lastScore>=0.5){
-    const Q=m.fr/smSc*qf,c=cellsFor(cx,cy,smSc,Q,cov,true);   // forced shot: overlays everything it covers
-    takeShot(c,Q);flash();endSnap();say('Snapped',1500);
-  }
-  else if(phase==='scanning'&&!tooFast&&!scaleOut&&!tiltOut&&m.fr>=CFG.FOCUS_OK&&stableN>=3&&lastScore>=0.55){
-    const Q=m.fr/smSc*qf;                    // sharper, closer and squarer-on is better
-    const c=cellsFor(cx,cy,smSc,Q);
-    if(c.n>0&&(c.nNew+0.6*c.nBet)/c.n>=CFG.GAIN){takeShot(c,Q);flash();}
-  }
-}
-
-/* ---------- Overlay: the 4 start points on the live view ---------- */
-function drawOverlay(){
-  const W=ov.clientWidth,H=ov.clientHeight;
-  if(!W||!H)return;
-  if(ov.width!==W||ov.height!==H){ov.width=W;ov.height=H;}
-  ovx.clearRect(0,0,W,H);
-  if((phase==='idle'||phase==='setup')&&anchors.length<4){      // aiming target for the next corner
-    const X=W/2,Y=H/2;
-    ovx.strokeStyle='#ffcc00';ovx.lineWidth=3;
-    ovx.beginPath();ovx.arc(X,Y,26,0,Math.PI*2);ovx.stroke();
-    ovx.beginPath();ovx.moveTo(X-40,Y);ovx.lineTo(X+40,Y);ovx.moveTo(X,Y-40);ovx.lineTo(X,Y+40);ovx.stroke();
-    ovx.fillStyle='#ffcc00';ovx.font='bold 14px -apple-system,sans-serif';ovx.textAlign='center';
-    ovx.fillText('Corner '+(anchors.length+1)+': '+CORNER_DESC[anchors.length],X,Y-50);
-  }
-  if(!anchors.length||phase==='idle')return;
-  const scr=Math.max(W/vw,H/vh),ox=(W-vw*scr)/2,oy=(H-vh*scr)/2,k=vw/fw*scr;
-  if(lost){
-    const tl=anchors[0],lp=mapToLive(Mn,tl.gx,tl.gy,dcx,dcy,dsc);   // arrow points to START as seen on screen
-    const dx=lp?lp[0]-fw/2:tl.gx-cx,dy=lp?lp[1]-fh/2:tl.gy-cy,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
-    const x0=W/2,y0=H/2,x1=x0+ux*Math.min(120,W*0.3),y1=y0+uy*Math.min(120,W*0.3);
-    ovx.strokeStyle='#ff3b30';ovx.fillStyle='#ff3b30';ovx.lineWidth=6;ovx.lineCap='round';
-    ovx.beginPath();ovx.moveTo(x0,y0);ovx.lineTo(x1,y1);ovx.stroke();
-    const ang=Math.atan2(uy,ux);ovx.beginPath();ovx.moveTo(x1,y1);
-    ovx.lineTo(x1-22*Math.cos(ang-0.5),y1-22*Math.sin(ang-0.5));ovx.lineTo(x1-22*Math.cos(ang+0.5),y1-22*Math.sin(ang+0.5));ovx.closePath();ovx.fill();
-    ovx.font='bold 15px -apple-system,sans-serif';ovx.textAlign='center';ovx.fillText('START',x1+ux*30,y1+uy*30);
-    return;
-  }
-  const pts=anchors.map(a=>{const p=mapToLive(Mn,a.gx,a.gy,dcx,dcy,dsc);return p?[p[0]*k+ox,p[1]*k+oy]:null;});
-  if(pts.length>1&&pts.every(p=>p)){        // outline of the area
-    ovx.strokeStyle='rgba(255,255,255,.6)';ovx.lineWidth=2;ovx.setLineDash([8,6]);
-    ovx.beginPath();pts.forEach((p,i)=>i?ovx.lineTo(p[0],p[1]):ovx.moveTo(p[0],p[1]));
-    if(pts.length===4)ovx.closePath();
-    ovx.stroke();ovx.setLineDash([]);
-  }
-  anchors.forEach((a,i)=>{
-    if(!pts[i])return;
-    const X=pts[i][0],Y=pts[i][1];
-    if(X<-30||Y<-30||X>W+30||Y>H+30)return;
-    const home=i===0,r=home?20:13;
-    ovx.lineWidth=home?5:3;ovx.strokeStyle=home?'#34c759':'rgba(255,255,255,.85)';
-    ovx.beginPath();ovx.arc(X,Y,r,0,Math.PI*2);ovx.stroke();
-    ovx.beginPath();ovx.moveTo(X-r-5,Y);ovx.lineTo(X+r+5,Y);ovx.moveTo(X,Y-r-5);ovx.lineTo(X,Y+r+5);ovx.lineWidth=2;ovx.stroke();
-    ovx.fillStyle=home?'#34c759':'#fff';ovx.font='bold 14px -apple-system,sans-serif';ovx.textAlign='center';
-    ovx.fillText(home?'START':String(i+1),X,Y-r-10);
+/* ---------- UI build ---------- */
+function paintRange(el){const mn=+el.min,mx=+el.max;el.style.setProperty('--p',((+el.value-mn)/(mx-mn)*100)+'%');}
+const outs={},ranges={};
+function buildRows(box,cfg){
+  cfg.forEach(c=>{
+    const mn=c.min??0,mx=c.max??1,st=c.step??.01;
+    const row=document.createElement('div');row.className='row';
+    row.innerHTML='<div class="l"><span class="n"></span><output></output></div><input type="range"><div class="h"></div>';
+    row.querySelector('.n').textContent=c.name;
+    row.querySelector('.h').textContent=c.h;
+    const r=row.querySelector('input'),o=row.querySelector('output');
+    r.min=mn;r.max=mx;r.step=st;r.value=state.vals[c.id];r.id='s-'+c.id;r.setAttribute('aria-label',c.name);
+    const show=()=>{o.textContent=c.min!==undefined?(+r.value>0?'+':'')+(+r.value).toFixed(2)+' EV':Math.round(+r.value*100)+'%';paintRange(r);};
+    r.addEventListener('input',()=>{state.vals[c.id]=+r.value;show();persist();});
+    outs[c.id]=show;ranges[c.id]=r;show();
+    box.appendChild(row);
   });
 }
+buildRows($('#rows-un'),UN);buildRows($('#rows-bend'),BEND);
+function setVals(cfg,fn){cfg.forEach(c=>{state.vals[c.id]=fn(c);ranges[c.id].value=state.vals[c.id];outs[c.id]();});persist();}
+$('#reset-un').onclick=()=>setVals(UN,c=>c.def);
+$('#reset-bend').onclick=()=>setVals(BEND,()=>0);
+$('#rand').onclick=()=>setVals(BEND,()=>Math.random()<.45?Math.round(Math.random()*85)/100:0);
 
-/* ---------- Mini-map ---------- */
-function drawMM(){
-  const w=mm.width,h=mm.height;
-  mmx.fillStyle='#1c1c1e';mmx.fillRect(0,0,w,h);
-  if(!origin)return;
-  const cq=quadOf(Mt,cx,cy,smSc);           // the current view's footprint, turned/tilted like the real picture
-  let x0=Math.min(...cq.map(p=>p[0])),y0=Math.min(...cq.map(p=>p[1])),x1=Math.max(...cq.map(p=>p[0])),y1=Math.max(...cq.map(p=>p[1]));
-  if(cb){x0=Math.min(x0,cb.x0);y0=Math.min(y0,cb.y0);x1=Math.max(x1,cb.x1);y1=Math.max(y1,cb.y1);}
-  for(const a of anchors){x0=Math.min(x0,a.gx-8);y0=Math.min(y0,a.gy-8);x1=Math.max(x1,a.gx+8);y1=Math.max(y1,a.gy+8);}
-  const s=Math.min((w-6)/(x1-x0),(h-6)/(y1-y0));
-  const tx=(x)=>3+(x-x0)*s,ty=(y)=>3+(y-y0)*s;
-  for(const sh of shots){
-    const q=sh.q,t=sh.th,TL=q[0],TR=q[1],BL=q[3];
-    mmx.save();                              // draw the thumbnail onto its turned footprint
-    mmx.transform(s*(TR[0]-TL[0]),s*(TR[1]-TL[1]),s*(BL[0]-TL[0]),s*(BL[1]-TL[1]),tx(TL[0]),ty(TL[1]));
-    mmx.drawImage(t,t.width*INSET,t.height*INSET,t.width*(1-2*INSET),t.height*(1-2*INSET),0,0,1,1);
-    mmx.restore();
-  }
-  if(anchors.length>1){
-    mmx.strokeStyle='rgba(255,255,255,.7)';mmx.lineWidth=1;mmx.setLineDash([4,3]);
-    mmx.beginPath();anchors.forEach((a,i)=>i?mmx.lineTo(tx(a.gx),ty(a.gy)):mmx.moveTo(tx(a.gx),ty(a.gy)));
-    if(anchors.length===4)mmx.closePath();
-    mmx.stroke();mmx.setLineDash([]);
-  }
-  anchors.forEach((a,i)=>{mmx.fillStyle=i===0?'#34c759':'#fff';mmx.beginPath();mmx.arc(tx(a.gx),ty(a.gy),i===0?5:3,0,Math.PI*2);mmx.fill();});
-  mmx.strokeStyle=lost?'#ff3b30':'#34c759';mmx.lineWidth=2;
-  mmx.beginPath();cq.forEach((p,i)=>i?mmx.lineTo(tx(p[0]),ty(p[1])):mmx.moveTo(tx(p[0]),ty(p[1])));mmx.closePath();mmx.stroke();
+const tabs=[['t-un','p-un'],['t-bend','p-bend'],['t-set','p-set']];
+tabs.forEach(([t,p])=>$('#'+t).onclick=()=>{tabs.forEach(([t2,p2])=>{$('#'+t2).setAttribute('aria-selected',t2===t);$('#'+p2).hidden=p2!==p;});});
+
+function applyGlass(){
+  document.documentElement.style.setProperty('--glass-a',(.04+state.glass*.8).toFixed(3));
+  document.documentElement.style.setProperty('--glass-b',(Math.max(0,state.glass-.5)*2*18).toFixed(1)+'px');
 }
-function updateInfo(){
-  if(cb)$('mmInfo').textContent=shots.length+' shots · '+Math.round((cb.x1-cb.x0)*P0)+'×'+Math.round((cb.y1-cb.y0)*P0);
-  else $('mmInfo').textContent=origin?'corners '+anchors.length+'/4':'map';
-  bFinish.hidden=!shots.length;bReset.hidden=!origin;bFinish.textContent='Finish ('+shots.length+')';
-  bUndo.hidden=!(phase==='setup'&&anchors.length>=1);
-  bSnap.hidden=phase!=='scanning';
-  row2.hidden=[bFinish,bUndo,bTorch,bReset].every(b=>b.hidden);
+const g=$('#glass');g.value=state.glass;paintRange(g);applyGlass();
+g.oninput=()=>{state.glass=+g.value;paintRange(g);applyGlass();persist();};
+const panel=$('#panel'),pt=$('#ptoggle');
+function showPanel(on){state.panel=on;panel.hidden=!on;pt.setAttribute('aria-pressed',on);persist();}
+pt.onclick=()=>showPanel(!state.panel);showPanel(state.panel);
+
+const lock=$('#lock'),auto=$('#auto'),fmt=$('#fmt');
+lock.checked=state.lock;auto.checked=state.auto;fmt.value=state.fmt;
+lock.onchange=()=>{state.lock=lock.checked;persist();applyLock();};
+auto.onchange=()=>{state.auto=auto.checked;persist();};
+fmt.onchange=()=>{state.fmt=fmt.value;persist();};
+
+let toastTimer;
+function toast(msg,label,fn,ms=5000){
+  const t=$('#toast'),b=$('#toastB');$('#toastT').textContent=msg;
+  b.hidden=!label;if(label){b.textContent=label;b.onclick=()=>{t.hidden=true;fn&&fn();};}
+  t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,ms);
 }
 
-/* ---------- UI / buttons ---------- */
-function setUI(){
-  if(phase==='idle'){bMain.textContent='Place corner 1 · '+CORNER_DESC[0];bMain.className='go';}
-  else if(phase==='setup'){
-    if(anchors.length<4){bMain.textContent='Place corner '+(anchors.length+1)+' · '+CORNER_DESC[anchors.length];bMain.className='';}
-    else{bMain.textContent='Start scan';bMain.className='go';}
+/* ---------- WebGL ---------- */
+const canvas=$('#view');
+const gl=canvas.getContext('webgl',{preserveDrawingBuffer:true,antialias:false,alpha:false});
+function fatal(t,p){$('#msgT').textContent=t;$('#msgP').textContent=p;$('#msg').hidden=false;}
+if(!gl){fatal('WebGL is off','This page needs WebGL to process the picture. Turn on hardware acceleration in your browser and reload.');}
+
+const VS='attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+const FS=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 vUv;
+uniform sampler2D uTex,uPrev;
+uniform vec2 uRes;uniform float uTime,uBypass;
+uniform float uExposure,uGamma,uTone,uSat,uSharp,uLocal,uGrain,uVig,uMosaic;
+uniform float uBlock,uCrush,uShift,uSwap,uTear,uRoll,uHum,uStarve,uSolar,uStuck,uSmear,uStatic;
+float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec3 T(vec2 u){return texture2D(uTex,u).rgb;}
+void main(){
+  vec2 uv=vUv;
+  if(uBypass>.5){gl_FragColor=vec4(T(uv),1.);return;}
+  vec2 px=1./uRes;
+  float asp=uRes.x/uRes.y;
+  /* geometry bends */
+  if(uBlock>.001){float s=mix(1.,48.,uBlock*uBlock);vec2 gg=floor(uv*uRes/s);uv=(gg+.5)*s/uRes;}
+  uv.y=fract(uv.y+uTime*uRoll*.2);
+  float row=floor(uv.y*uRes.y);
+  float band=floor(uv.y*24.);
+  float gate=step(1.-uTear*.7,h11(band*7.13+floor(uTime*9.)));
+  uv.x+=gate*(h11(row+floor(uTime*30.)*3.1)-.5)*uTear*.25+sin(uv.y*50.+uTime*4.)*uTear*.004;
+  vec2 sh=vec2(uShift*.04,uShift*.01);
+  vec3 col=vec3(T(uv+sh).r,T(uv).g,T(uv-sh).b);
+  /* unprocess */
+  vec2 r1=px*1.5,r2=px*7.;
+  vec3 b1=.25*(T(uv+r1)+T(uv-r1)+T(uv+vec2(r1.x,-r1.y))+T(uv+vec2(-r1.x,r1.y)));
+  vec3 b2=.25*(T(uv+r2)+T(uv-r2)+T(uv+vec2(r2.x,-r2.y))+T(uv+vec2(-r2.x,r2.y)));
+  col=mix(col,b1,uSharp*.6);
+  col=mix(col,b2,uLocal*.5);
+  vec3 c=clamp(col,.002,.998);
+  col=mix(col,.5-sin(asin(1.-2.*c)/3.),uTone);
+  vec3 lin=mix(col/12.92,pow((col+.055)/1.055,vec3(2.4)),step(.04045,col));
+  col=mix(col,lin,uGamma)*exp2(uExposure);
+  float l=dot(col,vec3(.2126,.7152,.0722));
+  col=mix(vec3(l),col,1.-.5*uSat);
+  vec2 gp=gl_FragCoord.xy;
+  vec3 n=vec3(h21(gp+uTime*13.),h21(gp+17.+uTime*7.),h21(gp+41.+uTime*3.))-.5;
+  col+=mix(vec3(n.g),n,.5)*uGrain*.3*(1.-clamp(l,0.,1.)*.7);
+  vec2 pc=(vUv-.5)*vec2(asp,1.);
+  col*=1.-uVig*.9*smoothstep(.15,.95,length(pc)*1.4);
+  if(uMosaic>.001){
+    float ex=mod(floor(gp.x),2.),ey=mod(floor(gp.y),2.);
+    vec3 m=(ex<.5&&ey<.5)?vec3(1,0,0):((ex>.5&&ey>.5)?vec3(0,0,1):vec3(0,1,0));
+    col=mix(col,col*m*2.2,uMosaic);
   }
-  else if(phase==='scanning'){bMain.textContent='Pause';bMain.className='';}
-  else if(phase==='paused'){bMain.textContent='Resume';bMain.className='go';}
-  bFinish.className=shots.length?'go':'';
-  updateInfo();
+  /* circuit bends */
+  if(uStuck>.001){
+    vec2 blk=floor(gp/vec2(40.,6.));
+    float gs=step(1.-uStuck*.08,h21(blk+floor(uTime*5.)));
+    col=mix(col,1.-col.gbr,gs);
+  }
+  col=mix(col,col.gbr,uSwap);
+  if(uSolar>.001){float t=1.-uSolar*.8;col=mix(col,1.-col,step(vec3(t),col));}
+  if(uCrush>.001){float lv=exp2(mix(8.,1.,uCrush));col=floor(col*lv+.5)/lv;}
+  col*=1.-uStarve*(.35+.15*smoothstep(0.,1.,vUv.y))-uStarve*.25*step(.5,fract(vUv.y*uRes.y/6.))-uStarve*.25*h11(floor(uTime*15.));
+  col*=1.+uHum*.55*sin((vUv.y-uTime*.15)*12.566);
+  col+=(h21(gp+uTime*37.)-.5)*uStatic*.8;
+  vec3 pv=texture2D(uPrev,vUv+vec2(0.,-.003*uSmear)).rgb;
+  col=mix(col,pv,uSmear*.93);
+  gl_FragColor=vec4(clamp(col,0.,1.),1.);
+}`;
+const BS='precision mediump float;varying vec2 vUv;uniform sampler2D uTex;void main(){gl_FragColor=vec4(texture2D(uTex,vUv).rgb,1.);}';
+
+let P,B,loc={},bloc,srcTex,fbo=[],ftex=[],buf,w=0,cw=0,ch=0;
+function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+function program(vs,fs){const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,vs));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;}
+function mkTex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;}
+if(gl){
+  try{
+    P=program(VS,FS);B=program(VS,BS);
+    ['uTex','uPrev','uRes','uTime','uBypass',...ALL.map(c=>c.id)].forEach(n=>loc[n]=gl.getUniformLocation(P,n));
+    bloc=gl.getUniformLocation(B,'uTex');
+    buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    srcTex=mkTex();ftex=[mkTex(),mkTex()];fbo=[gl.createFramebuffer(),gl.createFramebuffer()];
+  }catch(e){console.error(e);fatal('Shader failed to build',String(e.message||e));}
 }
-function endSnap(){snapReq=0;bSnap.textContent='Snap now';bSnap.disabled=false;}
-bSnap.onclick=()=>{
-  if(phase!=='scanning'||snapReq)return;
-  if(lost){say('Tracking is lost: return to the START point first.');return;}
-  snapReq=performance.now()+3500;bSnap.textContent='Snapping…';bSnap.disabled=true;
-  say('Hold still: taking a picture as soon as it is sharp',2500);
+function sizeTo(sw,sh){
+  const cap=2560,k=Math.min(1,cap/Math.max(sw,sh));
+  const nw=Math.max(2,Math.round(sw*k)),nh=Math.max(2,Math.round(sh*k));
+  if(nw===cw&&nh===ch)return;
+  cw=canvas.width=nw;ch=canvas.height=nh;
+  for(let i=0;i<2;i++){gl.bindTexture(gl.TEXTURE_2D,ftex[i]);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cw,ch,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[i]);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ftex[i],0);}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+let holdOrig=false;
+function draw(tms){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[w]);gl.viewport(0,0,cw,ch);
+  gl.useProgram(P);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcTex);gl.uniform1i(loc.uTex,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ftex[1-w]);gl.uniform1i(loc.uPrev,1);
+  gl.uniform2f(loc.uRes,cw,ch);gl.uniform1f(loc.uTime,(tms/1000)%1000);gl.uniform1f(loc.uBypass,holdOrig?1:0);
+  for(const c of ALL)gl.uniform1f(loc[c.id],state.vals[c.id]);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cw,ch);
+  gl.useProgram(B);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ftex[w]);gl.uniform1i(bloc,0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  w=1-w;
+}
+
+/* ---------- source: camera or photo ---------- */
+const video=$('#cam');
+let stream=null,source=null; // {kind,el,dirty}
+let lockInfo='';
+function setStatus(){
+  const s=$('#status');
+  if(!source){s.textContent='no source';return;}
+  s.textContent=`${cw||'…'}×${ch||'…'} · ${source.kind==='camera'?(lockInfo||'camera'):'photo'}`;
+}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+async function applyLock(){
+  if(!stream)return;
+  const tr=stream.getVideoTracks()[0];if(!tr)return;
+  const caps=tr.getCapabilities?tr.getCapabilities():{};
+  const adv=[];
+  const has=(k,v)=>Array.isArray(caps[k])&&caps[k].includes(v);
+  if(state.lock){
+    if(has('exposureMode','manual'))adv.push({exposureMode:'manual'});
+    if(has('whiteBalanceMode','manual'))adv.push({whiteBalanceMode:'manual'});
+    if(has('focusMode','manual'))adv.push({focusMode:'manual'});
+    if(caps.sharpness&&typeof caps.sharpness.min==='number')adv.push({sharpness:caps.sharpness.min});
+  }else{
+    if(has('exposureMode','continuous'))adv.push({exposureMode:'continuous'});
+    if(has('whiteBalanceMode','continuous'))adv.push({whiteBalanceMode:'continuous'});
+    if(has('focusMode','continuous'))adv.push({focusMode:'continuous'});
+  }
+  for(const a of adv){try{await tr.applyConstraints({advanced:[a]});}catch(e){}}
+  const st=tr.getSettings?tr.getSettings():{};
+  const got=[];
+  if(st.exposureMode==='manual')got.push('exposure');
+  if(st.whiteBalanceMode==='manual')got.push('white balance');
+  if(st.focusMode==='manual')got.push('focus');
+  if(caps.sharpness&&state.lock&&st.sharpness===caps.sharpness.min)got.push('sharpening');
+  lockInfo=got.length?'locked: '+got.join(', '):(state.lock?'software unprocess only':'auto');
+  $('#lockNote').textContent=got.length?'Camera is holding: '+got.join(', ')+'.':'This browser or camera does not expose manual controls, so the sliders do all the work.';
+  setStatus();
+}
+async function startCamera(){
+  stopCamera();
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    fatal('Camera needs a secure page','Open this file in Chrome, Edge or Safari from your device, or host it over https. You can still process a photo.');return false;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:state.facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  }catch(e){
+    fatal(e&&e.name==='NotAllowedError'?'Camera permission is off':'No camera found',
+      e&&e.name==='NotAllowedError'?'Allow camera access for this page in your browser, then try again.':'Plug in a camera or open a photo to process instead.');
+    return false;
+  }
+  video.srcObject=stream;
+  try{await video.play();}catch(e){}
+  source={kind:'camera'};$('#msg').hidden=true;
+  await applyLock();setStatus();return true;
+}
+async function loadPhoto(file){
+  if(!file)return;
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,3072/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    stopCamera();source={kind:'photo',el:c,dirty:true};$('#msg').hidden=true;
+    toast('Photo loaded. Adjust the sliders, then take a shot.');
+  }catch(e){toast('That file could not be opened as an image.');}
+  URL.revokeObjectURL(url);
+}
+$('#open').onclick=()=>$('#file').click();
+$('#msgPhoto').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{loadPhoto(e.target.files[0]);e.target.value='';};
+$('#usecam').onclick=()=>startCamera();
+$('#msgRetry').onclick=()=>startCamera();
+$('#flip').onclick=async()=>{
+  const prev=state.facing;state.facing=prev==='environment'?'user':'environment';
+  const ok=await startCamera();if(!ok){state.facing=prev;} persist();
 };
-bMain.onclick=()=>{
-  if(phase==='idle')placeFirstCorner();
-  else if(phase==='setup'){
-    if(anchors.length<4)placeNextCorner();
-    else{phase='scanning';say('Scanning. Sweep slowly. If tracking is lost, return to the START corner.',4500);}
-  }
-  else if(phase==='scanning'){phase='paused';endSnap();}
-  else if(phase==='paused'){phase='scanning';}
-  setUI();
-};
-bUndo.onclick=()=>{
-  if(anchors.length>1){anchors.pop();setUI();drawOverlay();drawMM();say('Last corner removed.',2000);}
-  else resetAll();
-};
-bReset.onclick=()=>{if(!shots.length||confirm('Discard this scan and start over?'))resetAll();};
-function resetAll(){
-  tiles=new Map();shots=[];anchors=[];keys=[];cb=null;cov=new Map();mcov=new Map();rawOut=null;placed=0;stableN=0;failN=0;
-  origin=false;endSnap();
-  Rref=null;psi=0;Mt=ID3;Mn=ID3;Mraw=ID3;prevRaw=null;dInit=false;
-  phase='idle';lost=false;armGood=0;armTicks=0;focusRef=1e-6;smSc=1;
-  show('scan');setUI();drawMM();drawOverlay();
-}
-bFinish.onclick=()=>{
-  if(!shots.length||!cb)return;
-  if(phase==='scanning'&&!lost&&stableN>=2&&lastFr>=CFG.FOCUS_WARN){   // final shot so the last stretch isn't left out
-    const Q=lastFr/smSc*Math.max(0.3,Mt[8]),c=cellsFor(cx,cy,smSc,Q);
-    if(c.n>0&&c.nNew>0)takeShot(c,Q);
-  }
-  phase='done';show('result');compose();
-};
 
-/* ---------- Final stitch (from stored shots, memory-safe) ---------- */
-let rawOut=null,jpgBlob=null,pdfBlob=null,rUrl=null,composeId=0;
-async function decode(b){
-  if(typeof createImageBitmap==='function'){try{return await createImageBitmap(b);}catch(e){}}
-  return await new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(b);im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=rej;im.src=u;});
-}
-// draw one source triangle onto one destination triangle (affine), slightly grown so neighbouring triangles leave no seam
-function triDraw(c,img,s0,s1,s2,d0,d1,d2){
-  const det=(s1[0]-s0[0])*(s2[1]-s0[1])-(s2[0]-s0[0])*(s1[1]-s0[1]);
-  if(Math.abs(det)<1e-9)return;
-  const a=((d1[0]-d0[0])*(s2[1]-s0[1])-(d2[0]-d0[0])*(s1[1]-s0[1]))/det,cc=((s1[0]-s0[0])*(d2[0]-d0[0])-(s2[0]-s0[0])*(d1[0]-d0[0]))/det;
-  const b=((d1[1]-d0[1])*(s2[1]-s0[1])-(d2[1]-d0[1])*(s1[1]-s0[1]))/det,d=((s1[0]-s0[0])*(d2[1]-d0[1])-(s2[0]-s0[0])*(d1[1]-d0[1]))/det;
-  const e=d0[0]-a*s0[0]-cc*s0[1],f=d0[1]-b*s0[0]-d*s0[1];
-  const gx=(d0[0]+d1[0]+d2[0])/3,gy=(d0[1]+d1[1]+d2[1])/3;
-  c.save();c.beginPath();
-  [d0,d1,d2].forEach((p,i)=>{const vx2=p[0]-gx,vy2=p[1]-gy,L=Math.hypot(vx2,vy2)||1,X=p[0]+vx2/L*0.6,Y=p[1]+vy2/L*0.6;i?c.lineTo(X,Y):c.moveTo(X,Y);});
-  c.closePath();c.clip();c.transform(a,b,cc,d,e,f);c.drawImage(img,0,0);c.restore();
-}
-const rcv=document.createElement('canvas'),rcx=rcv.getContext('2d'),rmv=document.createElement('canvas'),rmx=rmv.getContext('2d');
-// put one picture on the map: its full 3D pose flattens it (a mesh of small triangles approximates the perspective warp)
-function blitHi(ctx,scale,ox,oy,src,SW,SH,s){
-  const m=s.M||ID3,GX=6,GY=4,kx=SW/fw,ky=SH/fh,mw=mask.width,mh=mask.height,V=[];
-  let bx0=1e18,by0=1e18,bx1=-1e18,by1=-1e18;
-  for(let iy=0;iy<=GY;iy++)for(let ix=0;ix<=GX;ix++){
-    const a=fw*(INSET+(1-2*INSET)*ix/GX),b=fh*(INSET+(1-2*INSET)*iy/GY),rx=(a-fw/2)/FL,ry=(b-fh/2)/FL;
-    const Z=Math.max(0.05,m[2]*rx+m[5]*ry+m[8]),iz=FL/Z;
-    const dx=(s.x+(m[0]*rx+m[3]*ry+m[6])*iz*s.sc-ox)*scale,dy=(s.y+(m[1]*rx+m[4]*ry+m[7])*iz*s.sc-oy)*scale;
-    V.push({d:[dx,dy],s:[a*kx,b*ky],m:[ix/GX*mw,iy/GY*mh]});
-    bx0=Math.min(bx0,dx);by0=Math.min(by0,dy);bx1=Math.max(bx1,dx);by1=Math.max(by1,dy);
+function frame(t){
+  requestAnimationFrame(frame);
+  if(!gl||!P||!source)return;
+  if(source.kind==='camera'){
+    if(video.readyState<2||!video.videoWidth)return;
+    sizeTo(video.videoWidth,video.videoHeight);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
+  }else if(source.dirty){
+    sizeTo(source.el.width,source.el.height);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source.el);
+    source.dirty=false;setStatus();
   }
-  const bx=Math.floor(bx0)-2,by=Math.floor(by0)-2,bw=Math.ceil(bx1)-bx+3,bh=Math.ceil(by1)-by+3;
-  for(const v of V)v.d=[v.d[0]-bx,v.d[1]-by];
-  rcv.width=bw;rcv.height=bh;rmv.width=bw;rmv.height=bh;
-  for(let iy=0;iy<GY;iy++)for(let ix=0;ix<GX;ix++){
-    const v00=V[iy*(GX+1)+ix],v10=V[iy*(GX+1)+ix+1],v01=V[(iy+1)*(GX+1)+ix],v11=V[(iy+1)*(GX+1)+ix+1];
-    triDraw(rcx,src,v00.s,v10.s,v11.s,v00.d,v10.d,v11.d);triDraw(rcx,src,v00.s,v11.s,v01.s,v00.d,v11.d,v01.d);
-    triDraw(rmx,mask,v00.m,v10.m,v11.m,v00.d,v10.d,v11.d);triDraw(rmx,mask,v00.m,v11.m,v01.m,v00.d,v11.d,v01.d);
-  }
-  ctx.globalCompositeOperation='destination-over';   // fill only empty areas with the whole picture
-  ctx.drawImage(rcv,bx,by);
-  ctx.globalCompositeOperation='source-over';
-  if(s.allow&&!s.allow.length)return;
-  tmpH.width=bw;tmpH.height=bh;                       // feathered copy blends over what is already there
-  tmpHx.drawImage(rcv,0,0);
-  tmpHx.globalCompositeOperation='destination-in';
-  tmpHx.drawImage(rmv,0,0);
-  tmpHx.globalCompositeOperation='source-over';
-  if(s.allow){
-    ctx.save();ctx.beginPath();
-    for(const c of s.allow)ctx.rect((c[0]*cs-ox)*scale,(c[1]*cs-oy)*scale,cs*scale,cs*scale);
-    ctx.clip();ctx.drawImage(tmpH,bx,by);ctx.restore();
-  }else ctx.drawImage(tmpH,bx,by);
-}
-async function compose(){
-  const id=++composeId;
-  $('rimg').removeAttribute('src');jpgBlob=pdfBlob=null;rawOut=null;
-  $('info').textContent='Stitching…';
-  while(shots.some(s=>!s.blob))await sleep(40);
-  const W=cb.x1-cb.x0,H=cb.y1-cb.y0;let minSc=1;for(const s of shots)minSc=Math.min(minSc,s.sc);
-  const P=Math.min(P0/Math.max(0.7,minSc),Math.sqrt(CFG.MAXOUT/(W*H)));
-  const w=Math.max(2,Math.ceil(W*P)),h=Math.max(2,Math.ceil(H*P));
-  const out=document.createElement('canvas');out.width=w;out.height=h;
-  const o=out.getContext('2d');
-  for(let i=0;i<shots.length;i++){
-    if(id!==composeId)return;
-    const bmp=await decode(shots[i].blob);
-    blitHi(o,P,cb.x0,cb.y0,bmp,bmp.width,bmp.height,shots[i]);
-    if(bmp.close)bmp.close();
-    if(i%2===0){$('info').textContent='Stitching '+(i+1)+' / '+shots.length;await sleep(0);}
-  }
-  o.globalCompositeOperation='destination-over';o.fillStyle='#fff';o.fillRect(0,0,w,h);o.globalCompositeOperation='source-over';
-  rawOut=out;
-  await exportOut();
-}
-async function exportOut(){
-  if(!rawOut)return;
-  let c=rawOut;
-  if($('enh').checked){c=document.createElement('canvas');c.width=rawOut.width;c.height=rawOut.height;c.getContext('2d').drawImage(rawOut,0,0);enhance(c);}
-  $('info').textContent='Saving…';
-  const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
-  const bytes=new Uint8Array(await jb.arrayBuffer());
-  jpgBlob=jb;pdfBlob=makePDF(bytes,c.width,c.height);
-  if(rUrl)URL.revokeObjectURL(rUrl);
-  rUrl=URL.createObjectURL(jb);$('rimg').src=rUrl;
-  $('info').textContent=c.width+' × '+c.height+' px · '+(jb.size/1048576).toFixed(1)+' MB · '+shots.length+' shots';
-}
-$('enh').onchange=()=>exportOut();
-
-function enhance(c){
-  const x=c.getContext('2d'),im=x.getImageData(0,0,c.width,c.height),d=im.data;
-  const hist=new Uint32Array(256);let n=0;
-  for(let i=0;i<d.length;i+=16){hist[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;n++;}
-  const pct=p=>{let a=0;const t=n*p;for(let i=0;i<256;i++){a+=hist[i];if(a>=t)return i;}return 255;};
-  const b=pct(0.01),w=Math.max(b+30,pct(0.88));
-  const lut=new Uint8Array(256);
-  for(let v=0;v<256;v++){let t=(v-b)/(w-b);t=t<0?0:t>1?1:t;lut[v]=Math.round(255*t);}
-  for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]];}
-  x.putImageData(im,0,0);
+  draw(t);
+  if(!frame.s&&cw){frame.s=1;setStatus();}
 }
 
-function makePDF(jpg,w,h){
-  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
-  const push=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length;};
-  const pw=(w*0.36).toFixed(2),ph=(h*0.36).toFixed(2);   // ~200 dpi page
-  push('%PDF-1.4\n');
-  const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n'+body+'\nendobj\n');};
-  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
-  offs[4]=len;
-  push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');
-  push(jpg);push('\nendstream\nendobj\n');
-  const cs2='q '+pw+' 0 0 '+ph+' 0 0 cm /Im0 Do Q';
-  obj(5,'<< /Length '+cs2.length+' >>\nstream\n'+cs2+'\nendstream');
-  const xref=len;let x='xref\n0 6\n0000000000 65535 f \n';
-  for(let i=1;i<=5;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
-  push(x+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
-  return new Blob(parts,{type:'application/pdf'});
-}
+/* hold to compare */
+const hold=$('#hold');
+['pointerdown'].forEach(ev=>hold.addEventListener(ev,e=>{holdOrig=true;hold.classList.add('on');try{hold.setPointerCapture(e.pointerId);}catch(_){}}));
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>hold.addEventListener(ev,()=>{holdOrig=false;hold.classList.remove('on');}));
 
-function saveBlob(blob,name){            // must be called straight from a tap
-  if(!blob)return;
-  const file=new File([blob],name,{type:blob.type});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    navigator.share({files:[file],title:name}).catch(e=>{if(e&&e.name!=='AbortError')fallback();});
-    return;
+/* ---------- photos, saving ---------- */
+const photos=[];let idx=0;
+const coarse=matchMedia('(pointer:coarse)').matches;
+function canShare(files){try{return !!(navigator.canShare&&navigator.canShare({files}));}catch(e){return false;}}
+const probe=(()=>{try{return new File(['x'],'t.jpg',{type:'image/jpeg'});}catch(e){return null;}})();
+const shareOK=!!probe&&canShare([probe]);
+function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;}
+function download(list){
+  list.forEach((ph,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=ph.url;a.download=ph.name;document.body.appendChild(a);a.click();a.remove();},i*350));
+}
+async function savePhotos(list,preferShare){
+  if(!list.length)return;
+  if(preferShare&&shareOK){
+    const files=list.map(p=>new File([p.blob],p.name,{type:p.blob.type}));
+    if(canShare(files)){
+      try{await navigator.share({files});return;}
+      catch(e){if(e&&e.name==='AbortError')return;}
+    }
   }
-  fallback();
-  function fallback(){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+  download(list);
+  toast(list.length>1?'Downloading '+list.length+' photos':'Downloaded '+list[0].name);
 }
-const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());};
-$('saveJpg').onclick=()=>saveBlob(jpgBlob,'scan-'+stamp()+'.jpg');
-$('savePdf').onclick=()=>saveBlob(pdfBlob,'scan-'+stamp()+'.pdf');
-$('more').onclick=()=>{composeId++;rawOut=null;phase='paused';lost=true;failN=CFG.FAILS;show('scan');setUI();say('Return to the START point or any scanned area, then tap Resume.',4500);};
-$('newScan').onclick=()=>{if(confirm('Discard this scan and start a new one?')){composeId++;resetAll();}};
+const saveLabel=shareOK&&coarse?'Save to Photos':'Download';
+function capture(){
+  if(!source||!cw)return;
+  draw(performance.now());
+  const type=state.fmt==='png'?'image/png':'image/jpeg';
+  $('#flash').classList.remove('go');void $('#flash').offsetWidth;$('#flash').classList.add('go');
+  canvas.toBlob(blob=>{
+    if(!blob){toast('Could not capture that frame.');return;}
+    const ph={blob,url:URL.createObjectURL(blob),name:`bare-sensor-${stamp()}.${state.fmt==='png'?'png':'jpg'}`,w:cw,h:ch};
+    photos.push(ph);idx=photos.length-1;updateThumb();
+    if(state.auto)savePhotos([ph],coarse);
+    else toast('Photo kept in this session.',saveLabel,()=>savePhotos([ph],coarse),6500);
+  },type,.95);
+}
+$('#shutter').onclick=capture;
+function updateThumb(){
+  const t=$('#thumb');t.disabled=!photos.length;
+  if(photos.length){const last=photos[photos.length-1];t.style.backgroundImage=`url("${last.url}")`;t.innerHTML='<b>'+photos.length+'</b>';}
+  else{t.style.backgroundImage='';t.innerHTML='';}
+}
+const viewer=$('#viewer');
+function renderViewer(){
+  if(!photos.length){viewer.hidden=true;return;}
+  idx=Math.min(Math.max(idx,0),photos.length-1);
+  const ph=photos[idx];
+  $('#vimg').src=ph.url;$('#vinfo').textContent=`${idx+1} / ${photos.length} · ${ph.w}×${ph.h}`;
+  const strip=$('#strip');strip.textContent='';
+  photos.forEach((p,i)=>{const b=document.createElement('button');b.style.backgroundImage=`url("${p.url}")`;b.setAttribute('aria-label','Photo '+(i+1));
+    if(i===idx)b.setAttribute('aria-current','true');b.onclick=()=>{idx=i;renderViewer();};strip.appendChild(b);});
+  $('#vsave').textContent=saveLabel;
+  $('#vsave').hidden=!(shareOK&&coarse);
+  $('#vall').textContent=(shareOK&&coarse)?'Save all to Photos':'Download all';
+}
+$('#thumb').onclick=()=>{if(!photos.length)return;idx=photos.length-1;viewer.hidden=false;renderViewer();};
+$('#vclose').onclick=()=>viewer.hidden=true;
+$('#vsave').onclick=()=>savePhotos([photos[idx]],true);
+$('#vdl').onclick=()=>savePhotos([photos[idx]],false);
+$('#vall').onclick=()=>savePhotos(photos.slice(),coarse);
+$('#vdel').onclick=()=>{const [p]=photos.splice(idx,1);if(p)URL.revokeObjectURL(p.url);updateThumb();renderViewer();};
 
+addEventListener('keydown',e=>{
+  if(e.target&&/INPUT|SELECT/.test(e.target.tagName)&&e.target.type!=='range')return;
+  if(!viewer.hidden){if(e.key==='Escape')viewer.hidden=true;if(e.key==='ArrowLeft'){idx--;renderViewer();}if(e.key==='ArrowRight'){idx++;renderViewer();}return;}
+  if(e.key===' '||e.key==='Enter'){if(e.target.tagName==='BUTTON')return;e.preventDefault();capture();}
+  if(e.key==='p'||e.key==='P')showPanel(!state.panel);
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&source&&source.kind==='camera'&&video.paused)video.play().catch(()=>{});});
+
+if(gl&&P){requestAnimationFrame(frame);startCamera();}
+window.__bs={state,photos,get source(){return source;},loadPhoto};
 })();
 </script>
 </body>
