@@ -170,7 +170,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
       </div>
     </div>
     <div class="pane" id="p-bend" role="tabpanel" hidden>
-      <p class="lead">Software versions of the wires you would touch with a probe. All start at zero.</p>
+      <p class="lead">Push the signal past what the hardware can hold and let the numbers wrap.</p>
+      <div class="btns" id="presets" style="margin:4px 0 6px"></div>
       <div id="rows-bend"></div>
       <div class="btns">
         <button class="chip" id="rand">Randomize</button>
@@ -220,27 +221,25 @@ const $=s=>document.querySelector(s);
 const UN=[
  {id:'uExposure',name:'Exposure',min:-2,max:3,step:.05,def:.6,h:'Linear sensor data is dark. Lift it back (stops).'},
  {id:'uGamma',name:'Undo gamma',def:.6,h:'Back to linear light, the way a sensor counts photons.'},
- {id:'uTone',name:'Undo tone curve',def:.9,h:'Reverses the S-curve that adds contrast.'},
+ {id:'uTone',name:'Undo tone curve',def:.7,h:'Reverses the S-curve that adds contrast.'},
  {id:'uSat',name:'Undo saturation boost',def:.5,h:'Phones push color past what the scene had.'},
- {id:'uSharp',name:'Undo sharpening',def:.8,h:'Removes the halos from edge enhancement.'},
+ {id:'uSharp',name:'Undo sharpening',def:.6,h:'Removes the halos from edge enhancement.'},
  {id:'uLocal',name:'Undo local contrast (HDR)',def:.4,h:'Flattens the detail boost added in HDR modes.'},
- {id:'uGrain',name:'Restore noise (undo denoise)',def:.35,h:'Smoothing erases grain. This puts it back.'},
+ {id:'uGrain',name:'Restore noise (undo denoise)',def:.45,h:'Smoothing erases grain. This puts it back.'},
  {id:'uVig',name:'Restore lens vignette',def:.3,h:'Shading correction brightens corners. Reverse it.'},
  {id:'uMosaic',name:'Bayer mosaic',def:0,h:'One color per photosite, before demosaicing.'}
 ];
 const BEND=[
- {id:'uBlock',name:'Clock divider',def:0,h:'Slows the pixel clock: bigger blocks.'},
- {id:'uCrush',name:'Bit crush',def:0,h:'Fewer bits per channel.'},
- {id:'uShift',name:'Channel misalignment',def:0,h:'Red and blue lines drift apart.'},
+ {id:'uContrast',name:'Contrast shove',def:.35,h:'Pushes shadows to solid black and highlights past full scale.'},
+ {id:'uPush',name:'Color push',def:.45,h:'Saturation driven far past the scene.'},
+ {id:'uDither',name:'Dither noise',def:.3,h:'Noise ahead of the overflow. It speckles the band edges.'},
+ {id:'uWrap',name:'Overflow wrap',def:.5,h:'Values above full scale wrap back to zero, banding smooth skies.'},
+ {id:'uSkew',name:'Channel phase',def:.35,h:'Red, green and blue wrap at different rates: rainbows.'},
+ {id:'uFold',name:'Fold instead of wrap',def:0,h:'Bands fold back and forth. Softer, more liquid edges.'},
+ {id:'uCrush',name:'Bit crush',def:.15,h:'Fewer bits per channel.'},
  {id:'uSwap',name:'Crossed wires',def:0,h:'Red, green and blue swap places.'},
- {id:'uTear',name:'Sync tearing',def:0,h:'Scanlines lose their timing.'},
- {id:'uRoll',name:'Vertical hold',def:0,h:'The picture rolls up the screen.'},
- {id:'uHum',name:'Hum bars',def:0,h:'Mains hum rides through the signal.'},
- {id:'uStarve',name:'Voltage starve',def:0,h:'Dim, banded and flickering.'},
- {id:'uSolar',name:'Short circuit',def:0,h:'Bright values flip to negative.'},
- {id:'uStuck',name:'Stuck bits',def:0,h:'Blocks of corrupted memory.'},
- {id:'uSmear',name:'Capacitor smear',def:0,h:'Old frames refuse to leave.'},
- {id:'uStatic',name:'Static',def:0,h:'Noise injected at the pins.'}
+ {id:'uShift',name:'Channel misalignment',def:0,h:'Red and blue lines drift apart.'},
+ {id:'uSolar',name:'Short circuit',def:0,h:'Bright values flip to negative.'}
 ];
 const ALL=[...UN,...BEND];
 const KEY='baresensor.v1';
@@ -271,7 +270,20 @@ buildRows($('#rows-un'),UN);buildRows($('#rows-bend'),BEND);
 function setVals(cfg,fn){cfg.forEach(c=>{state.vals[c.id]=fn(c);ranges[c.id].value=state.vals[c.id];outs[c.id]();});persist();}
 $('#reset-un').onclick=()=>setVals(UN,c=>c.def);
 $('#reset-bend').onclick=()=>setVals(BEND,()=>0);
-$('#rand').onclick=()=>setVals(BEND,()=>Math.random()<.45?Math.round(Math.random()*85)/100:0);
+const PRESETS={
+ 'Overflow':{uContrast:.35,uPush:.45,uDither:.3,uWrap:.5,uSkew:.35,uCrush:.15},
+ 'Contour map':{uContrast:.3,uPush:.6,uDither:.55,uWrap:.6,uSkew:.5,uFold:.2,uCrush:.3},
+ 'Neon silhouette':{uContrast:.7,uPush:.8,uDither:.25,uWrap:.8,uSkew:.7,uFold:.4,uSolar:.25,uCrush:.45},
+ 'Liquid':{uContrast:.25,uPush:.5,uDither:.2,uWrap:.55,uSkew:.45,uFold:.85,uCrush:.1}
+};
+Object.keys(PRESETS).forEach(n=>{const b=document.createElement('button');b.className='chip';b.textContent=n;
+  b.onclick=()=>setVals(BEND,c=>PRESETS[n][c.id]||0);$('#presets').appendChild(b);});
+const rr=(a,b)=>Math.round((a+Math.random()*(b-a))*100)/100;
+$('#rand').onclick=()=>setVals(BEND,c=>({
+  uContrast:()=>rr(.15,.7),uPush:()=>rr(.3,.85),uDither:()=>rr(.15,.6),uWrap:()=>rr(.3,.85),uSkew:()=>rr(.15,.85),
+  uFold:()=>Math.random()<.4?rr(.2,.9):0,uCrush:()=>Math.random()<.5?rr(.1,.45):0,
+  uSwap:()=>Math.random()<.2?rr(.2,.7):0,uShift:()=>Math.random()<.25?rr(.05,.3):0,uSolar:()=>Math.random()<.2?rr(.1,.4):0
+}[c.id]()));
 
 const tabs=[['t-un','p-un'],['t-bend','p-bend'],['t-set','p-set']];
 tabs.forEach(([t,p])=>$('#'+t).onclick=()=>{tabs.forEach(([t2,p2])=>{$('#'+t2).setAttribute('aria-selected',t2===t);$('#'+p2).hidden=p2!==p;});});
@@ -316,60 +328,68 @@ varying vec2 vUv;
 uniform sampler2D uTex,uPrev;
 uniform vec2 uRes;uniform float uTime,uBypass;
 uniform float uExposure,uGamma,uTone,uSat,uSharp,uLocal,uGrain,uVig,uMosaic;
-uniform float uBlock,uCrush,uShift,uSwap,uTear,uRoll,uHum,uStarve,uSolar,uStuck,uSmear,uStatic;
-float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
+uniform float uContrast,uPush,uDither,uWrap,uSkew,uFold,uCrush,uSwap,uShift,uSolar;
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}
 vec3 T(vec2 u){return texture2D(uTex,u).rgb;}
 void main(){
   vec2 uv=vUv;
   if(uBypass>.5){gl_FragColor=vec4(T(uv),1.);return;}
   vec2 px=1./uRes;
   float asp=uRes.x/uRes.y;
-  /* geometry bends */
-  if(uBlock>.001){float s=mix(1.,48.,uBlock*uBlock);vec2 gg=floor(uv*uRes/s);uv=(gg+.5)*s/uRes;}
-  uv.y=fract(uv.y+uTime*uRoll*.2);
-  float row=floor(uv.y*uRes.y);
-  float band=floor(uv.y*24.);
-  float gate=step(1.-uTear*.7,h11(band*7.13+floor(uTime*9.)));
-  uv.x+=gate*(h11(row+floor(uTime*30.)*3.1)-.5)*uTear*.25+sin(uv.y*50.+uTime*4.)*uTear*.004;
   vec2 sh=vec2(uShift*.04,uShift*.01);
   vec3 col=vec3(T(uv+sh).r,T(uv).g,T(uv-sh).b);
-  /* unprocess */
-  vec2 r1=px*1.5,r2=px*7.;
-  vec3 b1=.25*(T(uv+r1)+T(uv-r1)+T(uv+vec2(r1.x,-r1.y))+T(uv+vec2(-r1.x,r1.y)));
-  vec3 b2=.25*(T(uv+r2)+T(uv-r2)+T(uv+vec2(r2.x,-r2.y))+T(uv+vec2(-r2.x,r2.y)));
-  col=mix(col,b1,uSharp*.6);
-  col=mix(col,b2,uLocal*.5);
+  /* undo sharpening: small round blur, 9 taps */
+  vec3 b1=T(uv);
+  for(int i=0;i<8;i++){float a=float(i)*.785398;b1+=T(uv+vec2(cos(a),sin(a))*px*1.3);}
+  b1/=9.;
+  /* undo local contrast: wide disc blur, 12 taps */
+  vec3 b2=vec3(0.);
+  for(int i=0;i<12;i++){float r=6.5*sqrt((float(i)+.5)/12.);float a=float(i)*2.399963;b2+=T(uv+vec2(cos(a),sin(a))*px*r);}
+  b2/=12.;
+  col=mix(col,b1,uSharp*.5);
+  col=mix(col,b2,uLocal*.4);
   vec3 c=clamp(col,.002,.998);
   col=mix(col,.5-sin(asin(1.-2.*c)/3.),uTone);
   vec3 lin=mix(col/12.92,pow((col+.055)/1.055,vec3(2.4)),step(.04045,col));
   col=mix(col,lin,uGamma)*exp2(uExposure);
   float l=dot(col,vec3(.2126,.7152,.0722));
   col=mix(vec3(l),col,1.-.5*uSat);
+  /* sensor noise: soft, correlated, stronger in shadows, a little chroma */
   vec2 gp=gl_FragCoord.xy;
-  vec3 n=vec3(h21(gp+uTime*13.),h21(gp+17.+uTime*7.),h21(gp+41.+uTime*3.))-.5;
-  col+=mix(vec3(n.g),n,.5)*uGrain*.3*(1.-clamp(l,0.,1.)*.7);
+  vec2 gq=gp/1.35+floor(uTime*24.)*vec2(37.,17.);
+  float nl=vn(gq)+vn(gq*1.9+31.)-1.;
+  vec3 nc=vec3(vn(gq*.8+7.),vn(gq*.8+19.),vn(gq*.8+43.))-.5;
+  float amp=uGrain*.15*(.3+.7*sqrt(clamp(l,0.,1.)));
+  /* lens shading: cos^4-style falloff */
   vec2 pc=(vUv-.5)*vec2(asp,1.);
-  col*=1.-uVig*.9*smoothstep(.15,.95,length(pc)*1.4);
+  float fall=1./pow(1.+dot(pc,pc)*1.7,2.);
+  col*=mix(1.,fall,uVig);
   if(uMosaic>.001){
     float ex=mod(floor(gp.x),2.),ey=mod(floor(gp.y),2.);
     vec3 m=(ex<.5&&ey<.5)?vec3(1,0,0):((ex>.5&&ey>.5)?vec3(0,0,1):vec3(0,1,0));
     col=mix(col,col*m*2.2,uMosaic);
   }
-  /* circuit bends */
-  if(uStuck>.001){
-    vec2 blk=floor(gp/vec2(40.,6.));
-    float gs=step(1.-uStuck*.08,h21(blk+floor(uTime*5.)));
-    col=mix(col,1.-col.gbr,gs);
-  }
+  /* bends: arithmetic overflow */
   col=mix(col,col.gbr,uSwap);
+  float lm=dot(col,vec3(.2126,.7152,.0722));
+  col=mix(vec3(lm),col,1.+uPush*2.2);
+  col=(col-.35)*mix(1.,3.5,uContrast)+.35;
+  float tt=floor(uTime*24.)*13.1;
+  vec3 dn=vec3(h21(gp+3.1+tt),h21(gp+7.7+tt),h21(gp+11.3+tt))-.5;
+  col=max(col,0.);
+  if(uWrap>.001){
+    vec3 x=col*mix(1.,10.,uWrap)*(1.+vec3(0.,.22,.5)*uSkew);
+    x=max(x+dn*uDither*.3*smoothstep(0.,.08,col),0.);
+    vec3 wr=fract(x);
+    vec3 fo=abs(fract(x*.5)*2.-1.);
+    col=mix(wr,fo,uFold);
+  }
+  col=clamp(col,0.,1.);
+  col=clamp(col+(nl*amp+nc*amp*.6)*.6*smoothstep(0.,.06,col+uWrap*0.), 0.,1.);
   if(uSolar>.001){float t=1.-uSolar*.8;col=mix(col,1.-col,step(vec3(t),col));}
-  if(uCrush>.001){float lv=exp2(mix(8.,1.,uCrush));col=floor(col*lv+.5)/lv;}
-  col*=1.-uStarve*(.35+.15*smoothstep(0.,1.,vUv.y))-uStarve*.25*step(.5,fract(vUv.y*uRes.y/6.))-uStarve*.25*h11(floor(uTime*15.));
-  col*=1.+uHum*.55*sin((vUv.y-uTime*.15)*12.566);
-  col+=(h21(gp+uTime*37.)-.5)*uStatic*.8;
-  vec3 pv=texture2D(uPrev,vUv+vec2(0.,-.003*uSmear)).rgb;
-  col=mix(col,pv,uSmear*.93);
+  if(uCrush>.001){float lv=exp2(mix(8.,1.5,uCrush));col=floor(col*lv+.5)/lv;}
   gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }`;
 const BS='precision mediump float;varying vec2 vUv;uniform sampler2D uTex;void main(){gl_FragColor=vec4(texture2D(uTex,vUv).rgb,1.);}';
